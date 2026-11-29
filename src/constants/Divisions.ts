@@ -27,13 +27,15 @@ export const DIVISIONS = [
     },
     {
         name: "División de Estudios",
-        description: "Coordinamos el apoyo académico, los recursos de estudio y las iniciativas universitarias de la EII.",
+        description:
+            "Coordinamos el apoyo académico, los recursos de estudio y las iniciativas universitarias de la EII.",
         icon: "lucide:library-big",
         vocal: "Álvaro Pérez Cordero",
     },
     {
         name: "División de Relaciones Externas",
-        description: "",
+        description:
+            "Representa al estudiantado fuera de la universidad con el fin de defender y promover sus derechos",
         icon: "lucide:graph-star",
         vocal: "Gabriel López García",
     },
