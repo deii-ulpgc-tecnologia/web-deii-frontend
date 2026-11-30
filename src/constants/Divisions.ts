@@ -21,7 +21,8 @@ export const DIVISIONS = [
     },
     {
         name: "División de Activación Social y Calidad",
-        description: "",
+        description:
+            "Se encarga de las guías de supervivencia, búsqueda de descuentos y las encuestas de calidad.",
         icon: "lucide:circle-star",
         vocal: "Diego García Agrelo",
     },
