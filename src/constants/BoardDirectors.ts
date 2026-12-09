@@ -28,19 +28,58 @@ export const BOARD_DIRECTORS = [
         title: "Secretaria",
         name: "Sophia Ortega Hernández",
         image: "/junta-directiva/sophia.webp",
-        socialMedia: [],
+        socialMedia: [
+            {
+                icon: "lucide:mail",
+                url: "mailto:sophia.ortega101@alu.ulpgc.es",
+            },
+            {
+                icon: "akar-icons:linkedin-box-fill",
+                url: "https://www.linkedin.com/in/sophía-ortega-hernández-ba3a2a222/",
+            },
+        ],
     },
     {
         title: "Tesorera",
         name: "Ivana Marlen Jiménez Castillo",
         image: "/junta-directiva/ivana.webp",
-        socialMedia: [],
+        socialMedia: [
+            {
+                icon: "lucide:mail",
+                url: "mailto:ivana.jimenez101@alu.ulpgc.es",
+            },
+            {
+                icon: "akar-icons:github-fill",
+                url: "https://github.com/iva25",
+            },
+            {
+                icon: "akar-icons:instagram-fill",
+                url: "https://www.instagram.com/ivana_jimenez_/",
+            },
+            {
+                icon: "akar-icons:discord-fill",
+                url: "https://discord.com/users/700296758667771905",
+            },
+        ],
     },
     {
         title: "Vocal de Prensa y Comunicación",
         name: "Paula Xiaoqian Pizarro Rodriguez",
         image: "/junta-directiva/paula.webp",
-        socialMedia: [],
+        socialMedia: [
+            {
+                icon: "lucide:mail",
+                url: "mailto:paula.pizarro101@alu.ulpgc.es",
+            },
+            {
+                icon: "akar-icons:github-fill",
+                url: "https://github.com/chinchonchin",
+            },
+            {
+                icon: "akar-icons:instagram-fill",
+                url: "https://www.instagram.com/caxo_pan/",
+            },
+        ],
     },
     {
         title: "Vocal de Eventos",
@@ -78,13 +117,30 @@ export const BOARD_DIRECTORS = [
                 icon: "akar-icons:instagram-fill",
                 url: "https://www.instagram.com/cocodrulojr/",
             },
+            {
+                icon: "akar-icons:discord-fill",
+                url: "https://discord.com/users/692378987569348618",
+            },
         ],
     },
     {
         title: "Vocal de Activación Social y Calidad",
         name: "Diego García Agrelo",
         image: "/junta-directiva/diego.webp",
-        socialMedia: [],
+        socialMedia: [
+            {
+                icon: "lucide:mail",
+                url: "mailto:diego.garcia110@alu.ulpgc.es",
+            },
+            {
+                icon: "akar-icons:instagram-fill",
+                url: "https://www.instagram.com/diegogarcia__33/",
+            },
+            {
+                icon: "akar-icons:discord-fill",
+                url: "https://discord.com/users/330514082358755328",
+            },
+        ],
     },
     {
         title: "Vocal de Estudios",
@@ -109,7 +165,16 @@ export const BOARD_DIRECTORS = [
         title: "Vocal de Relaciones Externas",
         name: "Gabriel López García",
         image: "/junta-directiva/gabriel.webp",
-        socialMedia: [],
+        socialMedia: [
+            {
+                icon: "lucide:mail",
+                url: "mailto:pgabriel.lopez106@alu.ulpgc.es",
+            },
+            {
+                icon: "akar-icons:instagram-fill",
+                url: "hhttps://www.instagram.com/gabriel_lopez1871/",
+            },
+        ],
     },
     {
         title: "Vocal de Documentación y Normativa",
