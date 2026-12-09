@@ -8,7 +8,7 @@ export const DIVISIONS = [
     },
     {
         name: "División de Eventos",
-        description: "",
+        description: "Somos los que organizamos  el asadero y el gamefest 🗣️",
         icon: "lucide:calendar-days",
         vocal: "Jesús Pedro Toro del Dedo",
     },
