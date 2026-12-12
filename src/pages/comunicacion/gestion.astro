@@ -1,12 +1,20 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { PATHS } from "@/constants/Site";
-import { getAllItems } from "@/lib/comunicacion";
+import {
+    getAllItems,
+    getAvailableTags,
+    type ManagedItem,
+} from "@/lib/comunicacion";
 import { stripHtml } from "@/lib/markdown";
 
 export const prerender = false;
 
-const items = await getAllItems();
+const canCreateTags = true;
+
+const items: ManagedItem[] = await getAllItems();
+const availableTags: string[] = await getAvailableTags();
+
 const sortedItems = [...items].sort(
     (a, b) =>
         new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
@@ -39,93 +47,273 @@ const sortedItems = [...items].sort(
             <form id="form-publicacion">
                 <input type="hidden" id="item-id" name="id" />
 
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="item-type">Tipo de publicación *</label>
-                        <select id="item-type" name="type" required>
-                            <option value="news">Noticia</option>
-                            <option value="event">Evento</option>
-                        </select>
+                <div class="editor-split">
+                    <!-- COLUMNA IZQUIERDA: Datos del formulario -->
+                    <div class="editor-col-left">
+                        <div class="form-group">
+                            <label for="item-type">Tipo de publicación *</label>
+                            <select id="item-type" name="type" required>
+                                <option value="news">Noticia</option>
+                                <option value="event">Evento</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="item-title">Título *</label>
+                            <input
+                                type="text"
+                                id="item-title"
+                                name="title"
+                                placeholder="Ej: Inauguración de nuevas salas"
+                                required
+                            />
+                        </div>
+
+                        <!-- Solo Eventos: Enlace opcional en el título -->
+                        <div
+                            class="form-group event-only"
+                            style="display: none;"
+                        >
+                            <label for="item-external-url">
+                                Enlace opcional en el título (URL)
+                            </label>
+                            <input
+                                type="url"
+                                id="item-external-url"
+                                name="externalUrl"
+                                placeholder="https://ejemplo.com/inscripcion (opcional)"
+                            />
+                        </div>
+
+                        <!-- Solo Eventos: Modo de fecha -->
+                        <div
+                            class="form-group event-only"
+                            style="display: none;"
+                        >
+                            <label for="event-date-mode">
+                                Duración del evento *
+                            </label>
+                            <select id="event-date-mode">
+                                <option value="single">
+                                    Día predeterminado (un día)
+                                </option>
+                                <option value="interval">
+                                    Intervalo de tiempo (inicio y fin)
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Fechas -->
+                        <div class="dates-row">
+                            <div class="form-group" id="group-start-datetime">
+                                <label for="item-date" id="label-date-start">
+                                    Fecha de publicación *
+                                </label>
+                                <input
+                                    type="datetime-local"
+                                    id="item-date"
+                                    name="publishedAt"
+                                    required
+                                />
+                            </div>
+
+                            <div
+                                class="form-group hidden"
+                                id="group-single-date"
+                            >
+                                <label for="item-single-date">
+                                    Día del evento *
+                                </label>
+                                <input type="date" id="item-single-date" />
+                            </div>
+
+                            <div
+                                class="form-group"
+                                id="group-end-datetime"
+                                style="display: none;"
+                            >
+                                <label for="item-end-date">
+                                    Fecha y hora de fin *
+                                </label>
+                                <input
+                                    type="datetime-local"
+                                    id="item-end-date"
+                                    name="endDate"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Solo Eventos: Color y ubicación -->
+                        <div
+                            class="event-meta-grid event-only"
+                            style="display: none;"
+                        >
+                            <div class="form-group">
+                                <label for="item-color">
+                                    Color en el calendario *
+                                </label>
+                                <div class="color-picker-row">
+                                    <input
+                                        type="color"
+                                        id="item-color"
+                                        name="color"
+                                        value="#0056b3"
+                                    />
+                                    <div class="color-swatches">
+                                        <button
+                                            type="button"
+                                            class="swatch"
+                                            data-color="#0056b3"
+                                            style="background:#0056b3"
+                                            title="Azul"
+                                        ></button>
+                                        <button
+                                            type="button"
+                                            class="swatch"
+                                            data-color="#e8590c"
+                                            style="background:#e8590c"
+                                            title="Naranja"
+                                        ></button>
+                                        <button
+                                            type="button"
+                                            class="swatch"
+                                            data-color="#2b8a3e"
+                                            style="background:#2b8a3e"
+                                            title="Verde"
+                                        ></button>
+                                        <button
+                                            type="button"
+                                            class="swatch"
+                                            data-color="#7048e8"
+                                            style="background:#7048e8"
+                                            title="Morado"
+                                        ></button>
+                                        <button
+                                            type="button"
+                                            class="swatch"
+                                            data-color="#c92a2a"
+                                            style="background:#c92a2a"
+                                            title="Rojo"
+                                        ></button>
+                                        <button
+                                            type="button"
+                                            class="swatch"
+                                            data-color="#0ca678"
+                                            style="background:#0ca678"
+                                            title="Turquesa"
+                                        ></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="item-location">
+                                    Ubicación (opcional)
+                                </label>
+                                <input
+                                    type="text"
+                                    id="item-location"
+                                    name="location"
+                                    placeholder="Ej: Salón de Actos"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Etiquetas disponibles + Botón con permiso para crear -->
+                        <div class="form-group">
+                            <div class="tags-header">
+                                <label>Etiquetas disponibles (#)</label>
+                                {canCreateTags && (
+                                    <button
+                                        type="button"
+                                        id="btn-toggle-new-tag"
+                                        class="btn-tag-perm"
+                                        title="Tu cuenta tiene permisos para crear nuevas etiquetas"
+                                    >
+                                        + Crear etiqueta
+                                    </button>
+                                )}
+                            </div>
+
+                            {canCreateTags && (
+                                <div
+                                    id="new-tag-box"
+                                    class="new-tag-box hidden"
+                                >
+                                    <input
+                                        type="text"
+                                        id="input-new-tag"
+                                        placeholder="Nombre de la etiqueta (ej: becas)"
+                                    />
+                                    <button
+                                        type="button"
+                                        id="btn-save-tag"
+                                        class="btn-small"
+                                    >
+                                        Añadir
+                                    </button>
+                                </div>
+                            )}
+
+                            <div id="tags-selector" class="tags-selector">
+                                {availableTags.map((tag) => (
+                                    <label class="tag-chip">
+                                        <input
+                                            type="checkbox"
+                                            name="tags"
+                                            value={tag}
+                                        />
+                                        <span>#{tag}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
+                        <!-- Banner con Arrastrar y Soltar -->
+                        <div class="form-group">
+                            <label for="item-image">
+                                Imagen principal (Banner) *
+                            </label>
+                            <div id="banner-dropzone" class="dropzone">
+                                <input
+                                    type="file"
+                                    id="banner-file-input"
+                                    accept="image/*"
+                                    hidden
+                                />
+                                <p class="dz-text">
+                                    Arrastra una imagen aquí o{" "}
+                                    <span>haz clic para subirla</span>
+                                </p>
+                                <img
+                                    id="banner-preview-thumb"
+                                    class="dz-preview hidden"
+                                    alt="Vista previa banner"
+                                />
+                            </div>
+                            <input
+                                type="text"
+                                id="item-image"
+                                name="image"
+                                placeholder="O pega una URL (/uploads/... o https://...)"
+                                required
+                            />
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="item-date">Fecha *</label>
-                        <input
-                            type="datetime-local"
-                            id="item-date"
-                            name="publishedAt"
-                            required
-                        />
-                    </div>
+                    <!-- COLUMNA DERECHA: Markdown + Vista previa -->
+                    <div class="editor-col-right">
+                        <div class="md-right-header">
+                            <label for="item-content">
+                                Contenido (Markdown) *
+                            </label>
+                            <span class="dz-inline-hint">
+                                Arrastra imágenes o archivos directamente al
+                                recuadro
+                            </span>
+                        </div>
 
-                    <div class="form-group full-width">
-                        <label for="item-title">Título *</label>
-                        <input
-                            type="text"
-                            id="item-title"
-                            name="title"
-                            placeholder="Ej: Inauguración de nuevas salas de estudio"
-                            required
-                        />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="item-division">División</label>
-                        <select id="item-division" name="division">
-                            <option value="">Sin división específica</option>
-                            <option value="infraestructura">
-                                Infraestructura
-                            </option>
-                            <option value="estudiantado">Estudiantado</option>
-                            <option value="transparencia">Transparencia</option>
-                            <option value="comunicacion">Comunicación</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="item-tags">
-                            Etiquetas (separadas por comas)
-                        </label>
-                        <input
-                            type="text"
-                            id="item-tags"
-                            name="tags"
-                            placeholder="Ej: accesibilidad, obras, campus"
-                        />
-                    </div>
-
-                    <div
-                        class="form-group full-width"
-                        id="grupo-ubicacion"
-                        style="display: none;"
-                    >
-                        <label for="item-location">
-                            Ubicación del evento (opcional)
-                        </label>
-                        <input
-                            type="text"
-                            id="item-location"
-                            name="location"
-                            placeholder="Ej: Salón de Actos, Edificio Central"
-                        />
-                    </div>
-
-                    <div class="form-group full-width">
-                        <label for="item-image">
-                            URL de la imagen principal (Banner superior) *
-                        </label>
-                        <input
-                            type="url"
-                            id="item-image"
-                            name="image"
-                            placeholder="https://..."
-                            required
-                        />
-                    </div>
-
-                    <div class="form-group full-width">
-                        <label for="item-content">Contenido (Markdown) *</label>
-                        <div class="md-editor-wrapper">
+                        <div class="md-editor-wrapper" id="md-drop-container">
                             <div class="md-toolbar">
                                 <div class="md-tools">
                                     <button
@@ -179,12 +367,16 @@ const sortedItems = [...items].sort(
                                     </button>
                                     <button
                                         type="button"
-                                        data-md="image"
+                                        id="btn-upload-md-file"
                                         class="btn-insert-img"
-                                        title="Insertar imagen en el texto"
                                     >
-                                        Insertar imagen
+                                        📎 Subir archivo / imagen
                                     </button>
+                                    <input
+                                        type="file"
+                                        id="md-file-input"
+                                        hidden
+                                    />
                                 </div>
 
                                 <div class="md-modes">
@@ -193,7 +385,7 @@ const sortedItems = [...items].sort(
                                         class="md-mode-btn active"
                                         data-mode="write"
                                     >
-                                        Escribir
+                                        Markdown
                                     </button>
                                     <button
                                         type="button"
@@ -208,8 +400,8 @@ const sortedItems = [...items].sort(
                             <textarea
                                 id="item-content"
                                 name="content"
-                                rows="12"
-                                placeholder="Escribe aquí usando Markdown. Puedes insertar imágenes donde quieras con el botón 'Insertar imagen' o escribiendo ![Pie de foto](https://...)"
+                                rows="18"
+                                placeholder="Escribe en Markdown o arrastra aquí imágenes y archivos adjuntos..."
                                 required
                             ></textarea>
 
@@ -218,12 +410,6 @@ const sortedItems = [...items].sort(
                                 class="md-preview hidden"
                             ></div>
                         </div>
-                        <small class="md-hint">
-                            Consejo: Usa <code>**negrita**</code>,{" "}
-                            <code>## Subtítulo</code>, listas con{" "}
-                            <code>- </code> e imágenes con{" "}
-                            <code>![Pie de foto](URL)</code>.
-                        </small>
                     </div>
                 </div>
 
@@ -242,6 +428,7 @@ const sortedItems = [...items].sort(
             </form>
         </section>
 
+        <!-- Barra de filtros del listado -->
         <div class="toolbar">
             <div class="tabs">
                 <button type="button" class="tab active" data-filter="all">
@@ -264,6 +451,7 @@ const sortedItems = [...items].sort(
             />
         </div>
 
+        <!-- Listado de publicaciones -->
         <div class="lista-admin" id="lista-admin">
             {sortedItems.map((item) => (
                 <article
@@ -275,12 +463,28 @@ const sortedItems = [...items].sort(
 
                     <div class="row-info">
                         <div class="row-badges">
-                            <span class={`badge-tipo ${item.type}`}>
+                            <span
+                                class={`badge-tipo ${item.type}`}
+                                style={
+                                    item.type === "event" && item.color
+                                        ? `background:${item.color};`
+                                        : ""
+                                }
+                            >
                                 {item.type === "event" ? "Evento" : "Noticia"}
                             </span>
                             <time>
                                 {new Date(item.publishedAt).toLocaleDateString(
                                     "es-ES",
+                                )}
+                                {item.type === "event" && item.endDate && (
+                                    <>
+                                        {" "}
+                                        -{" "}
+                                        {new Date(
+                                            item.endDate,
+                                        ).toLocaleDateString("es-ES")}
+                                    </>
                                 )}
                             </time>
                         </div>
@@ -323,6 +527,13 @@ const sortedItems = [...items].sort(
     import { markdownToHtml, htmlToMarkdown } from "@/lib/markdown";
     import type { ManagedItem } from "@/lib/comunicacion";
 
+    interface UploadResponse {
+        ok: boolean;
+        url: string;
+        name: string;
+        isImage: boolean;
+    }
+
     const panelEditor = document.getElementById("panel-editor") as HTMLElement;
     const form = document.getElementById("form-publicacion") as HTMLFormElement;
     const editorTitulo = document.getElementById(
@@ -332,20 +543,40 @@ const sortedItems = [...items].sort(
     const selectType = document.getElementById(
         "item-type",
     ) as HTMLSelectElement;
+    const selectDateMode = document.getElementById(
+        "event-date-mode",
+    ) as HTMLSelectElement;
+    const groupStartDatetime = document.getElementById(
+        "group-start-datetime",
+    ) as HTMLElement;
+    const groupSingleDate = document.getElementById(
+        "group-single-date",
+    ) as HTMLElement;
+    const groupEndDatetime = document.getElementById(
+        "group-end-datetime",
+    ) as HTMLElement;
     const inputDate = document.getElementById("item-date") as HTMLInputElement;
+    const inputSingleDate = document.getElementById(
+        "item-single-date",
+    ) as HTMLInputElement;
+    const inputEndDate = document.getElementById(
+        "item-end-date",
+    ) as HTMLInputElement;
+    const labelDateStart = document.getElementById(
+        "label-date-start",
+    ) as HTMLLabelElement;
     const inputTitle = document.getElementById(
         "item-title",
     ) as HTMLInputElement;
-    const selectDivision = document.getElementById(
-        "item-division",
-    ) as HTMLSelectElement;
-    const inputTags = document.getElementById("item-tags") as HTMLInputElement;
+    const inputExternalUrl = document.getElementById(
+        "item-external-url",
+    ) as HTMLInputElement;
+    const inputColor = document.getElementById(
+        "item-color",
+    ) as HTMLInputElement;
     const inputLocation = document.getElementById(
         "item-location",
     ) as HTMLInputElement;
-    const grupoUbicacion = document.getElementById(
-        "grupo-ubicacion",
-    ) as HTMLElement;
     const inputImage = document.getElementById(
         "item-image",
     ) as HTMLInputElement;
@@ -356,11 +587,202 @@ const sortedItems = [...items].sort(
         "md-preview-pane",
     ) as HTMLElement;
 
-    function toggleUbicacion() {
-        grupoUbicacion.style.display =
-            selectType.value === "event" ? "flex" : "none";
+    function updateTypeFields() {
+        const isEvent = selectType.value === "event";
+        document.querySelectorAll(".event-only").forEach((el) => {
+            (el as HTMLElement).style.display = isEvent ? "" : "none";
+        });
+
+        if (!isEvent) {
+            groupStartDatetime.classList.remove("hidden");
+            groupSingleDate.classList.add("hidden");
+            groupEndDatetime.style.display = "none";
+            labelDateStart.textContent = "Fecha de publicación *";
+            inputDate.required = true;
+            inputSingleDate.required = false;
+            inputEndDate.required = false;
+            return;
+        }
+
+        const isSingleDay = selectDateMode.value === "single";
+        if (isSingleDay) {
+            groupStartDatetime.classList.add("hidden");
+            groupSingleDate.classList.remove("hidden");
+            groupEndDatetime.style.display = "none";
+            inputDate.required = false;
+            inputSingleDate.required = true;
+            inputEndDate.required = false;
+        } else {
+            groupStartDatetime.classList.remove("hidden");
+            groupSingleDate.classList.add("hidden");
+            groupEndDatetime.style.display = "flex";
+            labelDateStart.textContent = "Fecha y hora de inicio *";
+            inputDate.required = true;
+            inputSingleDate.required = false;
+            inputEndDate.required = true;
+        }
     }
-    selectType.addEventListener("change", toggleUbicacion);
+
+    selectType.addEventListener("change", updateTypeFields);
+    selectDateMode.addEventListener("change", updateTypeFields);
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const c = (btn as HTMLElement).dataset.color;
+            if (c) inputColor.value = c;
+        });
+    });
+
+    const tagsSelector = document.getElementById(
+        "tags-selector",
+    ) as HTMLElement;
+    const btnToggleNewTag = document.getElementById("btn-toggle-new-tag");
+    const newTagBox = document.getElementById("new-tag-box");
+    const inputNewTag = document.getElementById(
+        "input-new-tag",
+    ) as HTMLInputElement | null;
+    const btnSaveTag = document.getElementById("btn-save-tag");
+
+    btnToggleNewTag?.addEventListener("click", () => {
+        newTagBox?.classList.toggle("hidden");
+        inputNewTag?.focus();
+    });
+
+    btnSaveTag?.addEventListener("click", async () => {
+        if (!inputNewTag) return;
+        const rawValue = inputNewTag.value.trim();
+        if (!rawValue) return;
+
+        const res = await fetch("/api/tags", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tag: rawValue }),
+        });
+
+        if (res.ok) {
+            const data = (await res.json()) as { ok: boolean; tags: string[] };
+            const previouslySelected = new Set(getSelectedTags());
+            const newestTag = rawValue
+                .replace(/^#+/, "")
+                .toLowerCase()
+                .replace(/\s+/g, "-");
+            previouslySelected.add(newestTag);
+
+            tagsSelector.innerHTML = data.tags
+                .map(
+                    (t) => `
+                    <label class="tag-chip">
+                        <input type="checkbox" name="tags" value="${t}" ${
+                            previouslySelected.has(t) ? "checked" : ""
+                        } />
+                        <span>#${t}</span>
+                    </label>
+                `,
+                )
+                .join("");
+
+            inputNewTag.value = "";
+            newTagBox?.classList.add("hidden");
+        } else {
+            alert("No tienes permisos o hubo un error al crear la etiqueta.");
+        }
+    });
+
+    function getSelectedTags(): string[] {
+        const checked = Array.from(
+            tagsSelector.querySelectorAll('input[name="tags"]:checked'),
+        ) as HTMLInputElement[];
+        return checked.map((c) => c.value);
+    }
+
+    function setSelectedTags(tags: string[] = []) {
+        const set = new Set(tags);
+        const checkboxes = Array.from(
+            tagsSelector.querySelectorAll('input[name="tags"]'),
+        ) as HTMLInputElement[];
+        checkboxes.forEach((cb) => {
+            cb.checked = set.has(cb.value);
+        });
+    }
+
+    async function uploadFile(file: File): Promise<UploadResponse | null> {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+        });
+
+        if (!res.ok) {
+            alert(`No se pudo subir el archivo "${file.name}".`);
+            return null;
+        }
+        return (await res.json()) as UploadResponse;
+    }
+
+    const bannerDropzone = document.getElementById(
+        "banner-dropzone",
+    ) as HTMLElement;
+    const bannerFileInput = document.getElementById(
+        "banner-file-input",
+    ) as HTMLInputElement;
+    const bannerPreviewThumb = document.getElementById(
+        "banner-preview-thumb",
+    ) as HTMLImageElement;
+
+    function updateBannerPreview(url: string) {
+        if (url.trim()) {
+            bannerPreviewThumb.src = url.trim();
+            bannerPreviewThumb.classList.remove("hidden");
+        } else {
+            bannerPreviewThumb.classList.add("hidden");
+        }
+    }
+
+    inputImage.addEventListener("input", () =>
+        updateBannerPreview(inputImage.value),
+    );
+    bannerDropzone.addEventListener("click", () => bannerFileInput.click());
+
+    bannerDropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        bannerDropzone.classList.add("drag-over");
+    });
+    bannerDropzone.addEventListener("dragleave", () => {
+        bannerDropzone.classList.remove("drag-over");
+    });
+    bannerDropzone.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        bannerDropzone.classList.remove("drag-over");
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        const uploaded = await uploadFile(file);
+        if (uploaded) {
+            inputImage.value = uploaded.url;
+            updateBannerPreview(uploaded.url);
+        }
+    });
+
+    bannerFileInput.addEventListener("change", async () => {
+        const file = bannerFileInput.files?.[0];
+        if (!file) return;
+        const uploaded = await uploadFile(file);
+        if (uploaded) {
+            inputImage.value = uploaded.url;
+            updateBannerPreview(uploaded.url);
+        }
+    });
+
+    const mdDropContainer = document.getElementById(
+        "md-drop-container",
+    ) as HTMLElement;
+    const mdFileInput = document.getElementById(
+        "md-file-input",
+    ) as HTMLInputElement;
+    const btnUploadMdFile = document.getElementById(
+        "btn-upload-md-file",
+    ) as HTMLButtonElement;
 
     function insertAtCursor(before: string, after = "", placeholder = "") {
         const start = inputContent.selectionStart;
@@ -372,6 +794,43 @@ const sortedItems = [...items].sort(
         inputContent.setRangeText(replacement, start, end, "select");
         inputContent.focus();
     }
+
+    async function handleMarkdownFiles(files: FileList | null) {
+        if (!files || files.length === 0) return;
+        for (const file of Array.from(files)) {
+            const uploaded = await uploadFile(file);
+            if (!uploaded) continue;
+
+            if (uploaded.isImage) {
+                insertAtCursor(`\n\n![${uploaded.name}](${uploaded.url})\n\n`);
+            } else {
+                insertAtCursor(
+                    `\n\n[📎 Descargar ${uploaded.name}](${uploaded.url})\n\n`,
+                );
+            }
+        }
+        if (!previewPane.classList.contains("hidden")) {
+            previewPane.innerHTML = markdownToHtml(inputContent.value);
+        }
+    }
+
+    btnUploadMdFile.addEventListener("click", () => mdFileInput.click());
+    mdFileInput.addEventListener("change", () =>
+        handleMarkdownFiles(mdFileInput.files),
+    );
+
+    mdDropContainer.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        mdDropContainer.classList.add("drag-over");
+    });
+    mdDropContainer.addEventListener("dragleave", () => {
+        mdDropContainer.classList.remove("drag-over");
+    });
+    mdDropContainer.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        mdDropContainer.classList.remove("drag-over");
+        await handleMarkdownFiles(e.dataTransfer?.files ?? null);
+    });
 
     document.querySelectorAll("[data-md]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -402,21 +861,6 @@ const sortedItems = [...items].sort(
                     );
                     if (url)
                         insertAtCursor("[", `](${url})`, "texto del enlace");
-                    break;
-                }
-                case "image": {
-                    const imgUrl = prompt(
-                        "Introduce la URL de la imagen:",
-                        "https://",
-                    );
-                    if (imgUrl) {
-                        const caption =
-                            prompt(
-                                "Pie de foto o descripción (opcional):",
-                                "",
-                            ) || "";
-                        insertAtCursor(`\n\n![${caption}](${imgUrl})\n\n`);
-                    }
                     break;
                 }
             }
@@ -451,38 +895,68 @@ const sortedItems = [...items].sort(
         });
     });
 
+    function toLocalDatetimeInput(isoDate: string): string {
+        const d = new Date(isoDate);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 16);
+    }
+
+    function toLocalDateInput(isoDate: string): string {
+        const d = new Date(isoDate);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+    }
+
     function openEditor(item?: ManagedItem) {
         form.reset();
         setEditorMode("write");
+        setSelectedTags([]);
 
         if (item) {
             editorTitulo.textContent = "Editar publicación";
             inputId.value = item.id;
             selectType.value = item.type || "news";
             inputTitle.value = item.title || "";
+            inputExternalUrl.value = item.externalUrl || "";
+            inputColor.value = item.color || "#0056b3";
             inputImage.value = item.image || "";
+            updateBannerPreview(item.image || "");
             inputContent.value = htmlToMarkdown(item.content || "");
             inputLocation.value = item.location || "";
-            selectDivision.value = item.division?.[0] || "";
-            inputTags.value = Array.isArray(item.tags)
-                ? item.tags.join(", ")
-                : "";
+            setSelectedTags(item.tags ?? []);
 
-            if (item.publishedAt) {
-                const d = new Date(item.publishedAt);
-                d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-                inputDate.value = d.toISOString().slice(0, 16);
+            if (item.type === "event" && !item.endDate) {
+                selectDateMode.value = "single";
+                if (item.publishedAt) {
+                    inputSingleDate.value = toLocalDateInput(item.publishedAt);
+                }
+            } else {
+                selectDateMode.value = "interval";
+                if (item.publishedAt) {
+                    inputDate.value = toLocalDatetimeInput(item.publishedAt);
+                }
+                if (item.endDate) {
+                    inputEndDate.value = toLocalDatetimeInput(item.endDate);
+                }
             }
         } else {
             editorTitulo.textContent = "Nueva publicación";
             inputId.value = "";
             selectType.value = "news";
-            const now = new Date();
-            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            inputDate.value = now.toISOString().slice(0, 16);
+            selectDateMode.value = "single";
+            inputColor.value = "#0056b3";
+            updateBannerPreview("");
+
+            const nowIso = new Date().toISOString();
+            inputDate.value = toLocalDatetimeInput(nowIso);
+            inputSingleDate.value = toLocalDateInput(nowIso);
+            const twoHoursLater = new Date(
+                Date.now() + 2 * 60 * 60 * 1000,
+            ).toISOString();
+            inputEndDate.value = toLocalDatetimeInput(twoHoursLater);
         }
 
-        toggleUbicacion();
+        updateTypeFields();
         panelEditor.classList.remove("hidden");
         panelEditor.scrollIntoView({ behavior: "smooth" });
     }
@@ -504,24 +978,28 @@ const sortedItems = [...items].sort(
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const isEditing = Boolean(inputId.value);
+        const isEvent = selectType.value === "event";
+        const isSingleDay = isEvent && selectDateMode.value === "single";
+
+        const startDateValue = isSingleDay
+            ? `${inputSingleDate.value}T00:00:00`
+            : inputDate.value;
 
         const payload = {
             id: inputId.value || undefined,
             type: selectType.value,
             title: inputTitle.value,
+            externalUrl: isEvent ? inputExternalUrl.value : undefined,
             image: inputImage.value,
             content: inputContent.value,
-            publishedAt: inputDate.value,
-            division: selectDivision.value ? [selectDivision.value] : [],
-            tags: inputTags.value
-                .split(",")
-                .map((t) => t.trim())
-                .filter(Boolean),
-            location:
-                selectType.value === "event" ? inputLocation.value : undefined,
+            publishedAt: startDateValue,
+            endDate: isEvent && !isSingleDay ? inputEndDate.value : undefined,
+            color: isEvent ? inputColor.value : undefined,
+            tags: getSelectedTags(),
+            location: isEvent ? inputLocation.value : undefined,
         };
 
-        const res = await fetch("/api/comunicacion", {
+        const res = await fetch("/api/comunicacionApi", {
             method: isEditing ? "PUT" : "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
@@ -557,7 +1035,7 @@ const sortedItems = [...items].sort(
                 return;
             }
 
-            const res = await fetch("/api/comunicacion", {
+            const res = await fetch("/api/comunicacionApi", {
                 method: "DELETE",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ id }),
@@ -607,7 +1085,7 @@ const sortedItems = [...items].sort(
 <style>
     main {
         width: 95%;
-        max-width: 1200px;
+        max-width: 1400px;
         margin: 0 auto;
         padding: 40px 20px 60px;
     }
@@ -665,7 +1143,6 @@ const sortedItems = [...items].sort(
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
     }
 
-    .editor-card.hidden,
     .hidden {
         display: none !important;
     }
@@ -693,10 +1170,30 @@ const sortedItems = [...items].sort(
         color: #666;
     }
 
-    .form-grid {
+    .editor-split {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 18px;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 28px;
+        align-items: start;
+    }
+
+    .editor-col-left {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .editor-col-right {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .dates-row,
+    .event-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
     }
 
     .form-group {
@@ -705,11 +1202,8 @@ const sortedItems = [...items].sort(
         gap: 6px;
     }
 
-    .form-group.full-width {
-        grid-column: span 2;
-    }
-
-    .form-group label {
+    .form-group label,
+    .md-right-header label {
         font-weight: bold;
         font-size: 14px;
         color: var(--ulpgc-blue);
@@ -725,11 +1219,173 @@ const sortedItems = [...items].sort(
         background: white;
     }
 
+    .color-picker-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 6px 10px;
+    }
+
+    .color-picker-row input[type="color"] {
+        width: 34px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+    }
+
+    .color-swatches {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .swatch {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 0 0 1px #ccc;
+        cursor: pointer;
+        transition: transform 0.15s;
+    }
+
+    .swatch:hover {
+        transform: scale(1.15);
+    }
+
+    .tags-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-tag-perm {
+        background: var(--ulpgc-orange-dark);
+        color: white;
+        border: none;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .new-tag-box {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+    .new-tag-box input {
+        flex: 1;
+        padding: 7px 10px;
+    }
+
+    .btn-small {
+        background: var(--ulpgc-blue);
+        color: white;
+        border: none;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .tags-selector {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        background: white;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+
+    .tag-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #f1f3f5;
+        border: 1px solid #dee2e6;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 13px;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.15s;
+    }
+
+    .tag-chip:has(input:checked) {
+        background: var(--ulpgc-blue);
+        color: white;
+        border-color: var(--ulpgc-blue);
+    }
+
+    .tag-chip input {
+        accent-color: var(--ulpgc-orange-dark);
+        margin: 0;
+    }
+
+    .dropzone {
+        border: 2px dashed #b6c2cf;
+        background: white;
+        border-radius: 8px;
+        padding: 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag-over,
+    .md-editor-wrapper.drag-over {
+        border-color: var(--ulpgc-blue);
+        background: #eef6ff;
+    }
+
+    .dz-text {
+        margin: 0;
+        font-size: 13px;
+        color: #555;
+    }
+
+    .dz-text span {
+        color: var(--ulpgc-blue);
+        font-weight: bold;
+        text-decoration: underline;
+    }
+
+    .dz-preview {
+        margin-top: 10px;
+        max-height: 110px;
+        border-radius: 6px;
+        object-fit: cover;
+    }
+
+    .md-right-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .dz-inline-hint {
+        font-size: 12px;
+        color: #666;
+    }
+
     .md-editor-wrapper {
         border: 1px solid #ccc;
         border-radius: 6px;
         overflow: hidden;
         background: white;
+        transition: border-color 0.2s;
     }
 
     .md-toolbar {
@@ -754,7 +1410,7 @@ const sortedItems = [...items].sort(
         background: white;
         border: 1px solid #ccc;
         border-radius: 4px;
-        padding: 5px 10px;
+        padding: 5px 9px;
         font-size: 13px;
         cursor: pointer;
         color: #222;
@@ -769,11 +1425,6 @@ const sortedItems = [...items].sort(
         color: white;
         border-color: var(--ulpgc-orange-dark);
         font-weight: bold;
-    }
-
-    .md-tools .btn-insert-img:hover {
-        opacity: 0.9;
-        background: var(--ulpgc-orange-dark);
     }
 
     .md-mode-btn {
@@ -795,6 +1446,7 @@ const sortedItems = [...items].sort(
 
     .md-editor-wrapper textarea {
         width: 100%;
+        min-height: 450px;
         border: none;
         padding: 14px;
         font-family:
@@ -808,7 +1460,9 @@ const sortedItems = [...items].sort(
 
     .md-preview {
         padding: 18px;
-        min-height: 240px;
+        min-height: 450px;
+        max-height: 620px;
+        overflow-y: auto;
         line-height: 1.7;
         color: #222;
     }
@@ -818,30 +1472,14 @@ const sortedItems = [...items].sort(
         max-height: 360px;
         border-radius: 8px;
         display: block;
-        margin: 10px auto;
-    }
-
-    .md-preview :global(figure) {
-        margin: 20px 0;
-        text-align: center;
-    }
-
-    .md-preview :global(figcaption) {
-        font-size: 13px;
-        color: #666;
-        margin-top: 6px;
-    }
-
-    .md-hint {
-        color: #666;
-        font-size: 12px;
+        margin: 12px auto;
     }
 
     .editor-actions {
         display: flex;
         justify-content: flex-end;
         gap: 12px;
-        margin-top: 20px;
+        margin-top: 22px;
         padding-top: 15px;
         border-top: 1px solid #ddd;
     }
@@ -979,13 +1617,13 @@ const sortedItems = [...items].sort(
         border-color: #ffc9c9;
     }
 
-    @media (max-width: 768px) {
-        .form-grid {
+    @media (max-width: 1024px) {
+        .editor-split {
             grid-template-columns: 1fr;
         }
-        .form-group.full-width {
-            grid-column: span 1;
-        }
+    }
+
+    @media (max-width: 768px) {
         .admin-row {
             grid-template-columns: 1fr;
         }

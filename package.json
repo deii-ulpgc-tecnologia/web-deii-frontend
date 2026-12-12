@@ -16,8 +16,10 @@
         "lint:fix": "eslint . --fix"
     },
     "dependencies": {
-        "astro": "7.3.8",
-        "astro-icon": "1.2.0"
+        "astro": "^7.5.1",
+        "astro-icon": "1.2.0",
+        "marked": "^18.4.1",
+        "turndown": "^7.2.5"
     },
     "allowScripts": {
         "esbuild": true
@@ -27,6 +29,7 @@
         "@iconify-json/akar-icons": "1.2.7",
         "@iconify-json/lucide": "1.2.144",
         "@types/node": "26.6.5",
+        "@types/turndown": "^5.0.6",
         "eslint": "10.12.0",
         "eslint-config-prettier": "10.1.8",
         "eslint-plugin-astro": "3.2.1",
