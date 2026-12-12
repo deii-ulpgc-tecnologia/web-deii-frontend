@@ -24,6 +24,7 @@ export const PATHS = {
     BOARD_DIRECTORS: "/sobre-nosotros/junta-directiva",
     PET: "/sobre-nosotros/mascota",
     DIVISIONS: "/sobre-nosotros/divisiones",
+    REPRESENTATION: "/sobre-nosotros/representacion-participacion",
 
     /* TRANSPARENCY */
     TRANSPARENCY: "/transparencia",
@@ -79,6 +80,11 @@ export const NAVIGATION = [
                 label: "Divisiones",
                 path: PATHS.DIVISIONS,
                 icon: "lucide:boxes",
+            },
+            {
+                label: "Representación y Participación",
+                path: PATHS.REPRESENTATION,
+                icon: "lucide:landmark",
             },
         ],
     },
