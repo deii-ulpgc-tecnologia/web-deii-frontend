@@ -107,6 +107,17 @@ const ICON_SIZE = 40;
 
     @media (max-width: 1032px) {
         section {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+
+            a:nth-child(2),
+            a:first-child {
+                border-bottom: none;
+            }
+        }
+    }
+    @media (max-width: 900px) {
+        section {
             grid-template-columns: repeat(1, 1fr);
             grid-template-rows: repeat(4, 1fr);
 
