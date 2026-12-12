@@ -1,77 +1,6 @@
 ---
-//Se importan el header y footer
-import Layout from "../../layouts/Layout.astro";
-
-/**
- * Se crea una interfaz para las variables de las correspondientes mascotas, como una plantilla
- */
-interface MascotVariant {
-    id: string;
-    name: string;
-    description: string;
-    image: string;
-    alt: string;
-}
-
-const mainMascot = {
-    image: "/images/Deiivid.svg",
-    alt: "Deiivid, mascota oficial de la Delegación de Estudiantes de la Escuela de Ingeniería Informática",
-};
-
-const variants: MascotVariant[] = [
-    {
-        id: "asadero",
-        name: "Deiivid Asadero",
-        description: "Estuvo todo el día en las parrillas.",
-        image: "/images/Deiivid.svg",
-        alt: "Deiivid Asadero",
-    },
-    //Repetir por cada deiivid que haya
-    {
-        id: "jjff",
-        name: "Deiivid JJFF",
-        description:
-            "Forma parte de la junta para controlar que todo va correcto.",
-        image: "/images/Traje.svg",
-        alt: "Deiivid JJFF",
-    },
-    {
-        id: "estudios",
-        name: "Deiivid Estudios",
-        description: "Colabora en la realización de clases particulares.",
-        image: "/images/Estudios.svg",
-        alt: "Deiivid Estudios",
-    },
-    {
-        id: "gamefest",
-        name: "Deiivid GameFest",
-        description: "Es el que más participa en las actividades.",
-        image: "/images/Base.svg",
-        alt: "Deiivid GameFest",
-    },
-    {
-        id: "infraestructuras",
-        name: "Deiivid Infraestructuras",
-        description: "Se encarga de que la web funcione de forma correcta.",
-        image: "/images/Camisa_bueno.svg",
-        alt: "Deiivid Infraestructuras",
-    },
-    {
-        id: "navidad",
-        name: "Deiivid Navideño",
-        description:
-            "Ayuda en los eventos navideños, recordando el espíritu navideño.",
-        image: "/images/Deiivid.svg",
-        alt: "Deiivid Navideño",
-    },
-    {
-        id: "jjff",
-        name: "Deiivid JJFF",
-        description: "Estuvo todo el día en las parrillas.",
-        image: "/images/Deiivid.svg",
-        alt: "Deiivid JJFF",
-    },
-];
+import { MAIN_MASCOT, MASCOT_VARIANTS } from "@/constants/Mascot";
+import Layout from "@/layouts/Layout.astro";
 ---
 
 <Layout title="Nuestra Mascota | DEII - ULPGC">
@@ -92,8 +21,8 @@ const variants: MascotVariant[] = [
             </div>
             <div class="mascot-hero__media">
                 <img
-                    src={mainMascot.image}
-                    alt={mainMascot.alt}
+                    src={MAIN_MASCOT.image}
+                    alt={MAIN_MASCOT.alt}
                     class="mascot-hero__img"
                     loading="eager"
                 />
@@ -102,12 +31,11 @@ const variants: MascotVariant[] = [
 
         <section class="mascot-variants" aria-label="Versiones de Deiivid">
             <ul class="variants-grid">
-                {variants.map((variant) => (
+                {MASCOT_VARIANTS.map((variant) => (
                     <li class="variant-item">
                         <article
                             class="variant-card"
-                            data-variant-id={variant.id}
-                        >
+                            data-variant-id={variant.id}>
                             <img
                                 src={variant.image}
                                 alt={variant.alt}
