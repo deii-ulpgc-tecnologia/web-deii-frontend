@@ -1,0 +1,122 @@
+---
+import RepresentationCard from "@/components/representation/RepresentationCard.astro";
+import { REPRESENTATION } from "@/constants/Representation";
+import Layout from "@/layouts/Layout.astro";
+import { Icon } from "astro-icon/components";
+---
+
+<Layout
+    title="Representación y Participación"
+    description="Conoce las organizaciones, asociaciones y órganos de representación de los que forma parte la Delegación de Estudiantes."
+>
+    <main>
+        <div>
+            <h1>Representación y Participación</h1>
+            <p>
+                Conoce las organizaciones, alianzas y órganos en los que la
+                Delegación de Estudiantes está presente.
+            </p>
+        </div>
+        <section id="deii-participation">
+            <h2>Participación institucional</h2>
+            <p>
+                Organizaciones y entidades en las que participa directamente la
+                Delegación.
+            </p>
+            <div>
+                <RepresentationCard
+                    title="Órganos de Representación"
+                    entities={REPRESENTATION.REPRESENTATIVE_BODY}
+                    icon="lucide:university"
+                />
+                <RepresentationCard
+                    title="Asociaciones Sectoriales"
+                    entities={REPRESENTATION.SECTORIAL_ASSOCIATIONS}
+                    icon="lucide:handshake"
+                />
+                <RepresentationCard
+                    title="Alianzas"
+                    entities={REPRESENTATION.ALLIANCE}
+                    icon="lucide:graph-star"
+                />
+            </div>
+        </section>
+        <section id="members-participation">
+            <h2>Representación estudiantil</h2>
+            <p>
+                Órganos y comisiones en los que nuestros representantes
+                defienden los intereses del estudiantado.
+            </p>
+            <ul>
+                {REPRESENTATION.MEMBERS.map((body) => (
+                    <li>
+                        <Icon name="lucide:landmark" size={20} />
+                        {body}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    </main>
+</Layout>
+
+<style>
+    main {
+        margin: 0 auto;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    h1 {
+        color: var(--ulpgc-blue);
+    }
+
+    h2 {
+        color: var(--ulpgc-blue);
+    }
+
+    h2 + p {
+        margin-bottom: 20px;
+    }
+
+    #deii-participation > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        align-items: center;
+        flex: 1;
+    }
+
+    ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, min(90%, 470px));
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    li {
+        text-decoration: none;
+        list-style: none;
+        border-radius: 5px;
+        border: 1px solid #00000020;
+        padding: 10px 20px;
+        gap: 1em;
+        display: grid;
+        grid-template-columns: 30px auto;
+        align-content: center;
+        align-items: center;
+        justify-content: start;
+
+        [data-icon] {
+            justify-self: center;
+        }
+    }
+
+    @media (max-width: 1040px) {
+        ul {
+            grid-template-columns: repeat(auto-fit, min(90%, 432px));
+        }
+    }
+</style>

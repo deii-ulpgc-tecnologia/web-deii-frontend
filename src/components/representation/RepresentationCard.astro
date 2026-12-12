@@ -1,0 +1,83 @@
+---
+import { Icon } from "astro-icon/components";
+import RepresentationEntity from "@/components/representation/RepresentationEntity.astro";
+
+export interface Props {
+    title: string;
+    icon: string;
+    entities: { logo: string; description: string; name: string }[];
+}
+
+const { title, icon, entities } = Astro.props;
+---
+
+<article>
+    <div class="title">
+        <div>
+            <Icon name={icon} />
+        </div>
+        <h3>{title}</h3>
+    </div>
+    <div class="entities">
+        {entities.map((entity) => (
+            <RepresentationEntity
+                logo={entity.logo}
+                description={entity.description}
+                name={entity.name}
+            />
+        ))}
+    </div>
+</article>
+
+<style>
+    article {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 10px;
+        min-width: min(100%, 700px);
+        padding: 20px 30px;
+        border-radius: 10px;
+        border: 1px solid #00000020;
+    }
+
+    div.title {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        color: var(--ulpgc-orange);
+        padding-bottom: 20px;
+        border-bottom: 1px solid #00000020;
+
+        div {
+            width: 50px;
+            aspect-ratio: 1;
+            border-radius: 100%;
+            background: #ffa20097;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            [data-icon] {
+                position: relative;
+                width: 48px;
+                padding: 10px;
+                color: var(--ulpgc-blue);
+                height: fit-content;
+            }
+        }
+    }
+
+    div.entities {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    @media (max-width: 1040px) {
+        article {
+            padding: 10px 20px;
+            width: 100%;
+        }
+    }
+</style>
