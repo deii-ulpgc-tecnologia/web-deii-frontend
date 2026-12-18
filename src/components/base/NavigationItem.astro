@@ -15,7 +15,8 @@ const currentPath = Astro.url.pathname;
             class:list={{
                 active: currentPath === path,
                 "has-children": !!children,
-            }}>
+            }}
+        >
             <a href={path} class="nav-link">
                 <Icon name={icon} />
                 <span>{label}</span>
@@ -24,7 +25,8 @@ const currentPath = Astro.url.pathname;
                 <button
                     class="dropdown-toggle"
                     aria-label="Expandir submenú"
-                    aria-expanded="false">
+                    aria-expanded="false"
+                >
                     <Icon name="lucide:chevron-up" />
                 </button>
             )}
