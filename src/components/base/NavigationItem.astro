@@ -1,4 +1,5 @@
 ---
+import { hasPermissions } from "@/lib/permission-system";
 import type { NavigationItem as NavigationItemType } from "@/types/Navigation";
 import { Icon } from "astro-icon/components";
 
@@ -6,21 +7,15 @@ export type Props = NavigationItemType;
 
 const { label, path, children, icon, permissions } = Astro.props;
 const currentPath = Astro.url.pathname;
-
-function checkPerms(perms: NavigationItemType["permissions"]) {
-    if (!perms) return true;
-    return false;
-}
 ---
 
-{checkPerms(permissions) && (
+{(!permissions || hasPermissions(permissions, [""])) && (
     <>
         <li
             class:list={{
                 active: currentPath === path,
                 "has-children": !!children,
-            }}
-        >
+            }}>
             <a href={path} class="nav-link">
                 <Icon name={icon} />
                 <span>{label}</span>
@@ -29,8 +24,7 @@ function checkPerms(perms: NavigationItemType["permissions"]) {
                 <button
                     class="dropdown-toggle"
                     aria-label="Expandir submenú"
-                    aria-expanded="false"
-                >
+                    aria-expanded="false">
                     <Icon name="lucide:chevron-up" />
                 </button>
             )}

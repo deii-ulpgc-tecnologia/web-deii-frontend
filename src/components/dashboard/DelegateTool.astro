@@ -1,0 +1,60 @@
+---
+import { DELEGATES_TOOLS } from "@/constants/DelegateTools";
+import { Icon } from "astro-icon/components";
+
+export type Props = (typeof DELEGATES_TOOLS)[number];
+
+const { name, description, icon, path } = Astro.props;
+---
+
+<a href={path}>
+    <div>
+        <Icon name={icon} size={24} />
+    </div>
+    <div>
+        <h3>{name}</h3>
+        <p>{description}</p>
+    </div>
+</a>
+
+<style>
+    a {
+        display: grid;
+        grid-template-columns: 20% auto;
+        gap: 20px;
+        padding: 10px 20px;
+        width: min(90%, 300px);
+        text-decoration: none;
+        place-items: center;
+        border-radius: 10px;
+        border: 1px solid #00000020;
+        transition: scale 0.2s linear;
+
+        &:hover {
+            scale: 1.02;
+        }
+    }
+
+    div:has([data-icon]) {
+        border-radius: 100%;
+        aspect-ratio: 1;
+        width: 100%;
+        background: var(--ulpgc-blue);
+        color: white;
+        padding: 5px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    h3 {
+        color: var(--ulpgc-orange);
+        font-size: 1rem;
+    }
+
+    p {
+        margin-top: 0.2rem;
+        color: black;
+        font-size: 0.8rem;
+    }
+</style>

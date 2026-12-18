@@ -1,0 +1,287 @@
+---
+import DashboardTag from "@/components/dashboard/DashboardTag.astro";
+import DelegateEvent from "@/components/dashboard/DelegateEvent.astro";
+import DelegateTool from "@/components/dashboard/DelegateTool.astro";
+import { DELEGATES_TOOLS } from "@/constants/DelegateTools";
+import { DIVISIONS } from "@/constants/Divisions";
+import { PATHS } from "@/constants/Site";
+import Layout from "@/layouts/Layout.astro";
+import { Icon } from "astro-icon/components";
+
+const name = "Javier Aday Pérez Romero";
+const position = "Vocal de Infraestructura";
+
+const divisions = ["infraestructura", "eventos"];
+const achievements = { low: 2, medium: 2, greater_medium: 0 };
+const sanctions = { low: 2, medium: 1, serious: 1, very_serious: 0 };
+const events = [
+    {
+        start: new Date("2026-12-19T17:00:00"),
+        end: new Date("2026-12-20T19:00:00"),
+        title: "Reunión de Infraestructura",
+        place: "Discord de la DEII - Infraestructura",
+    },
+    {
+        start: new Date("2026-12-19T17:00:00"),
+        end: new Date("2026-12-20T19:00:00"),
+        title: "Reunión de Infraestructura",
+        place: "Discord de la DEII - Infraestructura",
+    },
+    {
+        start: new Date("2026-12-19T17:00:00"),
+        end: new Date("2027-01-20T19:00:00"),
+        title: "Reunión de Infraestructura",
+        place: "Discord de la DEII - Infraestructura",
+    },
+    {
+        start: new Date("2026-12-19T17:00:00"),
+        end: new Date("2026-12-19T19:00:00"),
+        title: "Reunión de Infraestructura",
+        place: "Discord de la DEII - Infraestructura",
+    },
+    {
+        start: new Date("2026-12-19T17:00:00"),
+        end: new Date("2026-12-20T19:00:00"),
+        title: "Reunión de Infraestructura",
+        place: "Discord de la DEII - Infraestructura",
+    },
+];
+---
+
+<Layout
+    title="Zona de Delegados"
+    description="Zona exclusiva de los delegados, no intentes entrar si no eres uno de ellos">
+    <main>
+        <div>
+            <h1>
+                ¡Hola, {name}! {position && <p class="position">{position}</p>}
+            </h1>
+            <p>
+                Bienvenid@ al panel de la Delegación de Estudiantes de la EII.
+            </p>
+            <section id="tools">
+                <h2>
+                    <Icon name="lucide:toolbox" /> Tus herramientas
+                </h2>
+                <div>
+                    {DELEGATES_TOOLS.map(
+                        (dt: (typeof DELEGATES_TOOLS)[number]) => (
+                            <DelegateTool {...dt} />
+                        ),
+                    )}
+                </div>
+            </section>
+            <section id="divisions">
+                <h2>
+                    <Icon name="lucide:boxes" /> Tus divisiones
+                </h2>
+                <div>
+                    {divisions.map((id) => {
+                        const divData = DIVISIONS.find((v) => v.id == id);
+                        if (!divData) return;
+                        return (
+                            <DashboardTag
+                                icon={divData.icon}
+                                text={divData.name}
+                            />
+                        );
+                    })}
+                </div>
+            </section>
+            <div class="double">
+                <section id="achievements">
+                    <h2>
+                        <Icon name="lucide:trophy" /> Tus logros
+                    </h2>
+                    <div>
+                        <DashboardTag
+                            text="Leve"
+                            value={achievements.low}
+                            icon="lucide:star"
+                        />
+                        <DashboardTag
+                            text="Moderado"
+                            value={achievements.medium}
+                            icon="lucide:medal"
+                        />
+                        <DashboardTag
+                            text="Superior a Moderado"
+                            value={achievements.greater_medium}
+                            icon="lucide:trophy"
+                        />
+                    </div>
+                </section>
+                <section id="sanctions">
+                    <h2>
+                        <Icon name="lucide:badge-minus" /> Tus Sanciones
+                    </h2>
+                    <div>
+                        <DashboardTag
+                            text="Leve"
+                            value={sanctions.low}
+                            icon="lucide:face-angry"
+                        />
+                        <DashboardTag
+                            text="Moderado"
+                            value={sanctions.medium}
+                            icon="lucide:square-exclamation-point"
+                        />
+                        <DashboardTag
+                            text="Grave"
+                            value={sanctions.serious}
+                            icon="lucide:biohazard"
+                        />
+                        <DashboardTag
+                            text="Muy Grave"
+                            value={sanctions.very_serious}
+                            icon="lucide:skull"
+                        />
+                    </div>
+                </section>
+            </div>
+        </div>
+        <aside>
+            <div class="title">
+                <h2>
+                    <Icon name="lucide:calendar-days" /> Próximas reuniones
+                </h2>
+                <a href={PATHS.DELEGATE_CALENDAR}>Ver calendario &gt</a>
+            </div>
+            <div class="events">
+                {events.slice(0, 7).map((ev) => (
+                    <DelegateEvent {...ev} />
+                ))}
+            </div>
+        </aside>
+    </main>
+</Layout>
+
+<style>
+    h2 {
+        color: var(--ulpgc-blue);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.2rem;
+    }
+
+    main {
+        width: 100%;
+        height: 100%;
+        padding: 40px;
+        display: grid;
+        grid-template-columns: 65% auto;
+        gap: 3rem;
+
+        h1 {
+            color: var(--ulpgc-blue);
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            position: relative;
+
+            .position {
+                border-radius: 50px;
+                background: color-mix(in srgb, var(--ulpgc-orange), white 60%);
+                width: fit-content;
+                height: fit-content;
+                padding: 5px 10px;
+                font-size: 0.7rem;
+            }
+        }
+
+        section {
+            margin-top: 40px;
+
+            > div {
+                margin-top: 20px;
+                display: flex;
+                gap: 20px;
+                flex-wrap: wrap;
+            }
+        }
+
+        .double {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        aside {
+            grid-column: 2;
+            width: 100%;
+            border-radius: 10px;
+            padding: 10px 20px;
+            border: 1px solid #00000020;
+
+            div.title {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+
+                a {
+                    font-size: 0.9rem;
+                    text-decoration: none;
+                    color: var(--ulpgc-blue-dark);
+                    border-bottom: 1px solid transparent;
+                    transition: all 0.1s linear;
+
+                    &:hover {
+                        border-bottom: 1px solid var(--ulpgc-blue);
+                    }
+                }
+            }
+
+            div.events {
+                margin-top: 20px;
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        #achievements > div {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto;
+
+            div:last-child {
+                grid-column: span 2;
+            }
+        }
+
+        #sanctions > div {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto;
+        }
+    }
+
+    @media (max-width: 1024px) {
+        main {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+
+            .double {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            h1 {
+                margin-top: 2rem;
+            }
+
+            .position {
+                position: absolute;
+                top: -2.2rem;
+            }
+
+            aside div.events {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, 400px);
+            }
+        }
+    }
+</style>
