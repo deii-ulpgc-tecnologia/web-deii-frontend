@@ -1,0 +1,105 @@
+---
+import { Icon } from "astro-icon/components";
+
+export interface Props {
+    start: Date;
+    end: Date;
+    place: string;
+    title: string;
+}
+
+const { start, end, place, title } = Astro.props;
+const dayInitial = start
+    .toLocaleDateString("es-ES", {
+        weekday: "long",
+    })
+    .slice(0, 3)
+    .toUpperCase();
+
+const startHour = start.toLocaleTimeString("es-ES", {
+    hour: "2-digit",
+    minute: "2-digit",
+});
+const endHour = end.toLocaleTimeString("es-ES", {
+    hour: "2-digit",
+    minute: "2-digit",
+});
+const isDifferentDay = end.getDay() !== start.getDay();
+const dayAndMonthText = `(termina el ${start.getDay().toString().padStart(2, "0")}/${start.getMonth() + 1})`;
+const timeText = `${startHour} - ${endHour} ${isDifferentDay ? dayAndMonthText : ""}`;
+---
+
+<article>
+    <div class="day">
+        <small>{dayInitial}</small>
+        <p>{start.getDay()}</p>
+    </div>
+    <div class="data">
+        <h3>{title}</h3>
+        <div>
+            <Icon name="lucide:clock" />
+            {timeText}
+        </div>
+        <div>
+            <Icon name="lucide:map-pin" />
+            {place}
+        </div>
+    </div>
+</article>
+
+<style>
+    article {
+        display: grid;
+        grid-template-columns: 20% auto;
+        place-items: center;
+        gap: 10px;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #00000020;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .day {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        padding: 5px 10px;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--ulpgc-orange), white 90%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: var(--ulpgc-blue-dark);
+        font-weight: bold;
+
+        small {
+            font-size: 1rem;
+        }
+
+        p {
+            font-size: 1.8rem;
+            margin-top: -5px;
+        }
+    }
+
+    .data {
+        display: flex;
+        flex-direction: column;
+
+        h3 {
+            color: var(--ulpgc-blue);
+            margin-bottom: 7.5px;
+        }
+
+        > div {
+            color: rgb(53, 53, 53);
+            display: flex;
+            gap: 5px;
+            font-size: 0.9rem;
+            align-items: center;
+        }
+    }
+</style>

@@ -1,4 +1,5 @@
 ---
+import { hasPermissions } from "@/lib/permission-system";
 import type { NavigationItem as NavigationItemType } from "@/types/Navigation";
 import { Icon } from "astro-icon/components";
 
@@ -6,14 +7,9 @@ export type Props = NavigationItemType;
 
 const { label, path, children, icon, permissions } = Astro.props;
 const currentPath = Astro.url.pathname;
-
-function checkPerms(perms: NavigationItemType["permissions"]) {
-    if (!perms) return true;
-    return false;
-}
 ---
 
-{checkPerms(permissions) && (
+{(!permissions || hasPermissions(permissions, [""])) && (
     <>
         <li
             class:list={{

@@ -1,4 +1,5 @@
 import type { NavigationItem } from "@/types/Navigation";
+import { PERMISSIONS } from "./Permissions";
 
 export const SITE = {
     TITLE: "Delegación de Estudiantes de la EII",
@@ -38,6 +39,10 @@ export const PATHS = {
     PARTICULAR_CLASSES: "/estudiantado/clases-particulares",
     COMPLAINTS_SUGGESTIONS: "/estudiantado/quejas-sugerencias",
     MOBILITY_EXPERIENCES: "/estudiantado/experiencias-movilidad",
+
+    /* DELEGATE */
+    DELEGATE: "/delegados",
+    DELEGATE_CALENDAR: "/delegados/calendario",
 
     /* OTHER */
     JOIN_US: "/join-us",
@@ -107,7 +112,7 @@ export const NAVIGATION = [
                 label: "Actas",
                 path: PATHS.PROCEEDINGS,
                 icon: "lucide:file-text",
-                permissions: ["member"],
+                permissions: [PERMISSIONS.PROCEEDINGS.VIEW],
             },
         ],
     },
