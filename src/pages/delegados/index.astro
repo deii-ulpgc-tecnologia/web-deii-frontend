@@ -76,16 +76,22 @@ const events = [
                     <Icon name="lucide:boxes" /> Tus divisiones
                 </h2>
                 <div>
-                    {divisions.map((id) => {
-                        const divData = DIVISIONS.find((v) => v.id == id);
-                        if (!divData) return;
-                        return (
-                            <DashboardTag
-                                icon={divData.icon}
-                                text={divData.name}
-                            />
-                        );
-                    })}
+                    {divisions.length ? (
+                        divisions.map((id) => {
+                            const divData = DIVISIONS.find((v) => v.id == id);
+                            if (!divData) return;
+                            return (
+                                <DashboardTag
+                                    icon={divData.icon}
+                                    text={divData.name}
+                                />
+                            );
+                        })
+                    ) : (
+                        <p class="no-results">
+                            No pertenecesa ninguna división (y deberías)....
+                        </p>
+                    )}
                 </div>
             </section>
             <div class="double">
@@ -148,9 +154,11 @@ const events = [
                 <a href={PATHS.DELEGATE_CALENDAR}>Ver calendario &gt</a>
             </div>
             <div class="events">
-                {events.slice(0, 7).map((ev) => (
-                    <DelegateEvent {...ev} />
-                ))}
+                {events.length > 0 ? (
+                    events.slice(0, 7).map((ev) => <DelegateEvent {...ev} />)
+                ) : (
+                    <p class="no-results">No hay eventos....</p>
+                )}
             </div>
         </aside>
     </main>
@@ -210,6 +218,7 @@ const events = [
         aside {
             grid-column: 2;
             width: 100%;
+            height: fit-content;
             border-radius: 10px;
             padding: 10px 20px;
             border: 1px solid #00000020;
