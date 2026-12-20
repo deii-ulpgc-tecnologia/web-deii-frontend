@@ -1,19 +1,26 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { PATHS } from "@/constants/Site";
-import { NEWS } from "@/constants/News";
+import {
+    getNewsList,
+    getAvailableTags,
+    type NewsListEntry,
+} from "@/lib/comunicacion";
+import { stripHtml } from "@/lib/markdown";
 
 export const prerender = false;
+
+const NEWS: NewsListEntry[] = await getNewsList();
+const availableTags: string[] = await getAvailableTags();
 
 const searchParams = Astro.url.searchParams;
 const currentPage = Number(searchParams.get("page")) || 1;
 const searchQuery = searchParams.get("search")?.toLowerCase() || "";
-const divisionFilter = searchParams.get("division") || "all";
 const tagsFilter = searchParams.get("tags")?.toLowerCase() || "";
 const dateFrom = searchParams.get("dateFrom") || "";
 const dateTo = searchParams.get("dateTo") || "";
 
-let filteredNews = NEWS.sort(
+let filteredNews = [...NEWS].sort(
     (n1, n2) => n2.publishedAt.getTime() - n1.publishedAt.getTime(),
 );
 
@@ -23,19 +30,13 @@ if (searchQuery) {
     );
 }
 
-if (divisionFilter !== "all") {
-    filteredNews = filteredNews.filter((n) =>
-        (n.division as string[] | undefined)?.includes(divisionFilter),
-    );
-}
-
 if (tagsFilter) {
     const searchTags = tagsFilter
         .split(",")
-        .map((t) => t.trim())
-        .filter((t) => t !== "");
+        .map((t: string) => t.trim().replace(/^#+/, ""))
+        .filter((t: string) => t !== "");
     filteredNews = filteredNews.filter((n) =>
-        searchTags.some((tag) =>
+        searchTags.some((tag: string) =>
             n.tags?.some((nTag) => nTag.toLowerCase().includes(tag)),
         ),
     );
@@ -55,14 +56,13 @@ if (dateTo) {
 const ITEMS_PER_PAGE = 4;
 const totalItems = filteredNews.length;
 const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
-
 const validPage = Math.max(1, Math.min(currentPage, totalPages));
 
 const startIndex = (validPage - 1) * ITEMS_PER_PAGE;
 const endIndex = startIndex + ITEMS_PER_PAGE;
 const paginatedNews = filteredNews.slice(startIndex, endIndex);
 
-function getPageUrl(pageNum: number) {
+function getPageUrl(pageNum: number): string {
     const params = new URLSearchParams(searchParams);
     params.set("page", pageNum.toString());
     return `${PATHS.NEWS}?${params.toString()}`;
@@ -89,20 +89,7 @@ function getPageUrl(pageNum: number) {
                         value={searchQuery}
                     />
 
-                    <label for="division">División</label>
-                    <select id="division" name="division">
-                        <option value="all" selected={divisionFilter === "all"}>
-                            Todas
-                        </option>
-                        <option
-                            value="infraestructura"
-                            selected={divisionFilter === "infraestructura"}
-                        >
-                            Infraestructura
-                        </option>
-                    </select>
-
-                    <label for="tags">Etiquetas (Tags)</label>
+                    <label for="tags">Etiquetas (#)</label>
                     <input
                         type="text"
                         id="tags"
@@ -110,6 +97,27 @@ function getPageUrl(pageNum: number) {
                         placeholder="Ej: accesibilidad, normativa"
                         value={tagsFilter}
                     />
+
+                    {availableTags.length > 0 && (
+                        <div class="quick-tags">
+                            {availableTags.map((tag) => {
+                                const isActive = tagsFilter
+                                    .split(",")
+                                    .map((t: string) =>
+                                        t.trim().replace(/^#+/, ""),
+                                    )
+                                    .includes(tag.toLowerCase());
+                                return (
+                                    <a
+                                        href={`${PATHS.NEWS}?tags=${encodeURIComponent(tag)}`}
+                                        class={`quick-tag ${isActive ? "active" : ""}`}
+                                    >
+                                        #{tag}
+                                    </a>
+                                );
+                            })}
+                        </div>
+                    )}
 
                     <label for="dateFrom">Fecha desde:</label>
                     <input
@@ -152,7 +160,16 @@ function getPageUrl(pageNum: number) {
                                                 "es-ES",
                                             )}
                                         </small>
-                                        <p>{n.content}</p>
+                                        <p>{stripHtml(n.content)}</p>
+                                        {n.tags && n.tags.length > 0 && (
+                                            <div class="card-tags">
+                                                {n.tags.map((tag) => (
+                                                    <span class="card-tag">
+                                                        #{tag}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                 </article>
                             </a>
@@ -203,10 +220,12 @@ function getPageUrl(pageNum: number) {
         margin: 0 auto;
         padding: 40px 20px;
     }
+
     h1 {
         color: var(--ulpgc-blue);
         margin-bottom: 30px;
     }
+
     .layout-noticias {
         display: flex;
         gap: 40px;
@@ -220,21 +239,45 @@ function getPageUrl(pageNum: number) {
         border-radius: 8px;
         border: 1px solid #ddd;
     }
+
     form {
         display: flex;
         flex-direction: column;
         gap: 15px;
     }
+
     .filtros label {
         font-weight: bold;
         font-size: 14px;
         color: var(--ulpgc-blue);
     }
-    .filtros input,
-    .filtros select {
+
+    .filtros input {
         padding: 8px;
         border: 1px solid #ccc;
         border-radius: 4px;
+    }
+
+    .quick-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .quick-tag {
+        background: #e9ecef;
+        color: #495057;
+        padding: 3px 9px;
+        border-radius: 14px;
+        font-size: 12px;
+        text-decoration: none;
+        transition: all 0.15s;
+    }
+
+    .quick-tag:hover,
+    .quick-tag.active {
+        background: var(--ulpgc-blue);
+        color: white;
     }
 
     .form-actions {
@@ -243,6 +286,7 @@ function getPageUrl(pageNum: number) {
         gap: 10px;
         margin-top: 10px;
     }
+
     #apply-filters {
         background-color: var(--ulpgc-blue);
         color: white;
@@ -252,6 +296,7 @@ function getPageUrl(pageNum: number) {
         cursor: pointer;
         font-weight: bold;
     }
+
     .btn-secondary {
         background-color: transparent;
         color: #666;
@@ -269,11 +314,13 @@ function getPageUrl(pageNum: number) {
         flex-direction: column;
         gap: 40px;
     }
+
     .news-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 20px;
     }
+
     .news-card {
         text-decoration: none;
         color: inherit;
@@ -283,36 +330,58 @@ function getPageUrl(pageNum: number) {
         transition:
             transform 0.2s,
             box-shadow 0.2s;
+        background: white;
     }
+
     .news-card:hover {
         transform: translateY(-5px);
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     }
+
     .news-card img {
         width: 100%;
         height: 200px;
         object-fit: cover;
     }
+
     .content {
         padding: 20px;
     }
+
     .content h4 {
         color: var(--ulpgc-orange-dark);
         margin: 0 0 10px 0;
     }
+
     .content small {
         display: block;
         color: #666;
         margin-bottom: 10px;
     }
+
     .content p {
         text-wrap: pretty;
         display: -webkit-box;
         -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        margin: 0;
+        margin: 0 0 12px 0;
     }
+
+    .card-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .card-tag {
+        background: #f1f3f5;
+        color: #495057;
+        font-size: 12px;
+        padding: 2px 8px;
+        border-radius: 12px;
+    }
+
     .no-results {
         grid-column: span 2;
         text-align: center;
@@ -328,6 +397,7 @@ function getPageUrl(pageNum: number) {
         padding-top: 20px;
         border-top: 1px solid #ddd;
     }
+
     .btn-pag {
         padding: 8px 16px;
         background: var(--ulpgc-blue);
@@ -335,6 +405,7 @@ function getPageUrl(pageNum: number) {
         text-decoration: none;
         border-radius: 4px;
     }
+
     .btn-pag.disabled {
         background: #ccc;
         pointer-events: none;
@@ -349,6 +420,7 @@ function getPageUrl(pageNum: number) {
             width: 100%;
         }
     }
+
     @media (max-width: 768px) {
         .news-grid {
             grid-template-columns: 1fr;

@@ -17,6 +17,7 @@ export const SITE = {
 export const PATHS = {
     /* COMUNICATION */
     COMMUNICATION: "/comunicacion",
+    COM_MANAGEMENT: "/comunicacion/gestion",
     NEWS: "/comunicacion/noticias",
     EVENTS: "/comunicacion/eventos",
 
@@ -51,7 +52,7 @@ export const PATHS = {
 export const NAVIGATION = [
     {
         label: "Comunicación",
-        path: PATHS.COMMUNICATION,
+        path: PATHS.COM_MANAGEMENT,
         icon: "lucide:megaphone",
         children: [
             {

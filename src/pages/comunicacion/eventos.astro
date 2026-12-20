@@ -1,22 +1,77 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { PATHS } from "@/constants/Site";
-import { EVENTS } from "@/constants/Events";
+import { getEventsList, type EventListEntry } from "@/lib/comunicacion";
+import { stripHtml } from "@/lib/markdown";
+
+export const prerender = false;
+
+const EVENTS: EventListEntry[] = await getEventsList();
 
 const now = new Date();
-const upcomingEvents = EVENTS.filter((e) => e.date >= now).sort(
-    (a, b) => a.date.getTime() - b.date.getTime(),
-);
 
-const pastEvents = EVENTS.filter((e) => e.date < now).sort(
-    (a, b) => b.date.getTime() - a.date.getTime(),
-);
+function getEffectiveEnd(start: Date, end?: Date): Date {
+    if (end) return end;
+    const endOfDay = new Date(start);
+    endOfDay.setHours(23, 59, 59, 999);
+    return endOfDay;
+}
+
+const upcomingEvents = EVENTS.filter(
+    (e) => getEffectiveEnd(e.startDate, e.endDate) >= now,
+).sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+
+const pastEvents = EVENTS.filter(
+    (e) => getEffectiveEnd(e.startDate, e.endDate) < now,
+).sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
 
 const clientEvents = EVENTS.map((e) => ({
     id: e.id,
     title: e.title,
-    date: e.date.toISOString(),
+    startDate: e.startDate.toISOString(),
+    endDate: e.endDate ? e.endDate.toISOString() : undefined,
+    color: e.color,
 }));
+
+function formatEventDate(start: Date, end?: Date): string {
+    if (!end) {
+        return start.toLocaleDateString("es-ES", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    }
+
+    const startStr = start.toLocaleDateString("es-ES", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+
+    const sameDay =
+        start.getFullYear() === end.getFullYear() &&
+        start.getMonth() === end.getMonth() &&
+        start.getDate() === end.getDate();
+
+    if (sameDay) {
+        const endTime = end.toLocaleTimeString("es-ES", {
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+        return `${startStr} - ${endTime}`;
+    }
+
+    const endStr = end.toLocaleDateString("es-ES", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+    return `${startStr} — ${endStr}`;
+}
 ---
 
 <Layout title="Eventos - Delegación de Estudiantes">
@@ -65,24 +120,43 @@ const clientEvents = EVENTS.map((e) => ({
             {upcomingEvents.length > 0 ? (
                 <div class="events-list">
                     {upcomingEvents.map((e) => (
-                        <a
+                        <article
                             id={e.id}
-                            href={`${PATHS.EVENTS}/${e.id}`}
                             class="event-card"
+                            style={`border-left: 6px solid ${e.color};`}
                         >
-                            <img src={e.image} alt={e.title} />
+                            <a
+                                href={`${PATHS.NEWS}/${e.id}`}
+                                class="card-img-link"
+                            >
+                                <img src={e.image} alt={e.title} />
+                            </a>
                             <div class="content">
-                                <h3>{e.title}</h3>
+                                <h3>
+                                    {e.externalUrl ? (
+                                        <a
+                                            href={e.externalUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="title-external-link"
+                                        >
+                                            {e.title} ↗
+                                        </a>
+                                    ) : (
+                                        <a
+                                            href={`${PATHS.NEWS}/${e.id}`}
+                                            class="title-link"
+                                        >
+                                            {e.title}
+                                        </a>
+                                    )}
+                                </h3>
                                 <div class="meta-info">
                                     <span class="date">
-                                        {" "}
-                                        {e.date.toLocaleDateString("es-ES", {
-                                            day: "numeric",
-                                            month: "long",
-                                            year: "numeric",
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                        })}
+                                        {formatEventDate(
+                                            e.startDate,
+                                            e.endDate,
+                                        )}
                                     </span>
                                     {e.location && (
                                         <span class="location">
@@ -90,12 +164,15 @@ const clientEvents = EVENTS.map((e) => ({
                                         </span>
                                     )}
                                 </div>
-                                <p>{e.content}</p>
-                                <span class="read-more">
+                                <p>{stripHtml(e.content)}</p>
+                                <a
+                                    href={`${PATHS.NEWS}/${e.id}`}
+                                    class="read-more"
+                                >
                                     Ver detalles &rarr;
-                                </span>
+                                </a>
                             </div>
-                        </a>
+                        </article>
                     ))}
                 </div>
             ) : (
@@ -112,30 +189,59 @@ const clientEvents = EVENTS.map((e) => ({
             {pastEvents.length > 0 ? (
                 <div class="events-list">
                     {pastEvents.map((e) => (
-                        <a
+                        <article
                             id={e.id}
-                            href={`${PATHS.EVENTS}/${e.id}`}
                             class="event-card past-event"
+                            style={`border-left: 6px solid ${e.color};`}
                         >
-                            <img src={e.image} alt={e.title} />
+                            <a
+                                href={`${PATHS.NEWS}/${e.id}`}
+                                class="card-img-link"
+                            >
+                                <img src={e.image} alt={e.title} />
+                            </a>
                             <div class="content">
-                                <h3>{e.title}</h3>
+                                <h3>
+                                    {e.externalUrl ? (
+                                        <a
+                                            href={e.externalUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="title-external-link"
+                                        >
+                                            {e.title} ↗
+                                        </a>
+                                    ) : (
+                                        <a
+                                            href={`${PATHS.NEWS}/${e.id}`}
+                                            class="title-link"
+                                        >
+                                            {e.title}
+                                        </a>
+                                    )}
+                                </h3>
                                 <div class="meta-info">
                                     <span class="date">
-                                        {" "}
-                                        {e.date.toLocaleDateString("es-ES", {
-                                            day: "numeric",
-                                            month: "long",
-                                            year: "numeric",
-                                        })}
+                                        {formatEventDate(
+                                            e.startDate,
+                                            e.endDate,
+                                        )}
                                     </span>
+                                    {e.location && (
+                                        <span class="location">
+                                            📍 {e.location}
+                                        </span>
+                                    )}
                                 </div>
-                                <p>{e.content}</p>
-                                <span class="read-more">
+                                <p>{stripHtml(e.content)}</p>
+                                <a
+                                    href={`${PATHS.NEWS}/${e.id}`}
+                                    class="read-more"
+                                >
                                     Ver detalles &rarr;
-                                </span>
+                                </a>
                             </div>
-                        </a>
+                        </article>
                     ))}
                 </div>
             ) : (
@@ -294,15 +400,17 @@ const clientEvents = EVENTS.map((e) => ({
     }
 
     :global(.cal-event-pill) {
-        background-color: #ebf3ff;
-        color: var(--ulpgc-blue, #0056b3);
+        background-color: #0056b3;
+        color: #ffffff;
         font-size: 0.75rem;
-        font-weight: 500;
+        font-weight: 600;
         padding: 6px 8px;
         border-radius: 6px;
         margin-bottom: 4px;
         cursor: pointer;
-        transition: background-color 0.2s;
+        transition:
+            filter 0.2s,
+            transform 0.15s;
         display: block;
         max-width: 100%;
         box-sizing: border-box;
@@ -312,7 +420,8 @@ const clientEvents = EVENTS.map((e) => ({
     }
 
     :global(.cal-event-pill:hover) {
-        background-color: #d4e7ff;
+        filter: brightness(0.9);
+        transform: scale(1.01);
     }
 
     .events-section {
@@ -336,7 +445,6 @@ const clientEvents = EVENTS.map((e) => ({
 
     .event-card {
         display: flex;
-        text-decoration: none;
         color: inherit;
         border: 1px solid #e0e0e0;
         border-radius: 16px;
@@ -352,15 +460,19 @@ const clientEvents = EVENTS.map((e) => ({
 
     .event-card:hover {
         transform: translateY(-5px);
-        border-color: var(--ulpgc-blue);
-        box-shadow:
-            0 10px 30px rgba(0, 0, 0, 0.1),
-            0 0 0 2px var(--ulpgc-blue);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
     }
 
-    .event-card img {
+    .card-img-link {
         width: 40%;
+        display: block;
+    }
+
+    .card-img-link img {
+        width: 100%;
+        height: 100%;
         object-fit: cover;
+        display: block;
     }
 
     .content {
@@ -372,9 +484,19 @@ const clientEvents = EVENTS.map((e) => ({
     }
 
     .content h3 {
-        color: var(--ulpgc-blue);
         margin: 0 0 15px 0;
         font-size: 1.5rem;
+    }
+
+    .title-link,
+    .title-external-link {
+        color: var(--ulpgc-blue);
+        text-decoration: none;
+    }
+
+    .title-external-link:hover,
+    .title-link:hover {
+        text-decoration: underline;
     }
 
     .meta-info {
@@ -408,6 +530,11 @@ const clientEvents = EVENTS.map((e) => ({
         color: var(--ulpgc-orange-dark);
         font-weight: bold;
         align-self: flex-start;
+        text-decoration: none;
+    }
+
+    .read-more:hover {
+        text-decoration: underline;
     }
 
     .past-event {
@@ -447,11 +574,10 @@ const clientEvents = EVENTS.map((e) => ({
             padding: 5px;
             border-radius: 8px;
         }
-
         .event-card {
             flex-direction: column;
         }
-        .event-card img {
+        .card-img-link {
             width: 100%;
             height: 200px;
         }
@@ -463,12 +589,34 @@ const clientEvents = EVENTS.map((e) => ({
 </style>
 
 <script>
+    interface ClientEvent {
+        id: string;
+        title: string;
+        startDate: string;
+        endDate?: string;
+        color: string;
+    }
+
+    function getContrastColor(hex: string): string {
+        const clean = hex.replace("#", "");
+        if (clean.length !== 6) return "#ffffff";
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+        const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return luminance > 0.65 ? "#111111" : "#ffffff";
+    }
+
+    function toDateOnly(d: Date): Date {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         const calendarWrapper = document.getElementById("vanilla-calendar");
         if (!calendarWrapper) return;
 
         const rawEvents = calendarWrapper.getAttribute("data-events") || "[]";
-        const events = JSON.parse(rawEvents);
+        const events = JSON.parse(rawEvents) as ClientEvent[];
 
         const prevBtn = document.getElementById("cal-prev");
         const nextBtn = document.getElementById("cal-next");
@@ -507,6 +655,7 @@ const clientEvents = EVENTS.map((e) => ({
                 const normY = cellDate.getFullYear();
                 const normM = cellDate.getMonth();
                 const normD = cellDate.getDate();
+                const cellDayOnly = toDateOnly(cellDate);
 
                 const cell = document.createElement("div");
 
@@ -521,20 +670,23 @@ const clientEvents = EVENTS.map((e) => ({
                 numSpan.textContent = normD.toString();
                 cell.appendChild(numSpan);
 
-                const dayEvents = events.filter((e: { date: string }) => {
-                    const eDate = new Date(e.date);
-                    return (
-                        eDate.getFullYear() === normY &&
-                        eDate.getMonth() === normM &&
-                        eDate.getDate() === normD
-                    );
+                const dayEvents = events.filter((e) => {
+                    const startDay = toDateOnly(new Date(e.startDate));
+                    const endDay = e.endDate
+                        ? toDateOnly(new Date(e.endDate))
+                        : startDay;
+                    return cellDayOnly >= startDay && cellDayOnly <= endDay;
                 });
 
-                dayEvents.forEach((ev: { id: string; title: string }) => {
+                dayEvents.forEach((ev) => {
                     const pill = document.createElement("div");
                     pill.className = "cal-event-pill";
                     pill.textContent = ev.title;
                     pill.title = ev.title;
+
+                    const bgColor = ev.color || "#0056b3";
+                    pill.style.backgroundColor = bgColor;
+                    pill.style.color = getContrastColor(bgColor);
 
                     pill.addEventListener("click", (event) => {
                         event.preventDefault();
@@ -545,10 +697,8 @@ const clientEvents = EVENTS.map((e) => ({
                             targetElement.scrollIntoView({
                                 behavior: "smooth",
                             });
-
                             targetElement.style.transition = "box-shadow 0.5s";
-                            targetElement.style.boxShadow =
-                                "0 0 0 3px var(--ulpgc-blue)";
+                            targetElement.style.boxShadow = `0 0 0 3px ${bgColor}`;
                             setTimeout(() => {
                                 targetElement.style.boxShadow = "";
                             }, 1500);
