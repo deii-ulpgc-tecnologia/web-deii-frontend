@@ -1,581 +1,387 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { Icon } from "astro-icon/components";
+
+/**
+ * Se amplia la variable conforme queremos añadir
+ * más elementos a la página
+ */
+const registros = [
+    {
+        slug: "asadero-2026",
+        fecha: "11/11/2026",
+        titulo: "Asadero 2026",
+        pdfUrl: "#",
+        excelUrl: "#",
+        eventoUrl: "/comunicacion/eventos",
+    },
+    {
+        slug: "chocolatada-2026",
+        fecha: "21/12/2026",
+        titulo: "Chocolatada 2026",
+        pdfUrl: "#",
+        excelUrl: "#",
+        eventoUrl: "/comunicacion/eventos",
+    },
+    {
+        slug: "sorteo-2026",
+        fecha: "18/12/2026",
+        titulo: "Sorteo 2026",
+        pdfUrl: "#",
+        excelUrl: "#",
+        eventoUrl: "/comunicacion/eventos",
+    },
+];
 ---
 
-<Layout title="Gastos - Delegación de Estudiantes">
-    <div style="display: none;">
-        <template id="tpl-icon-excel">
-            <Icon
-                name="lucide:file-spreadsheet"
-                size={64}
-                stroke-width={1.2}
-                color="#85b2e6"
-            />
-        </template>
-        <template id="tpl-icon-eye">
-            <Icon name="lucide:eye" size={18} />
-        </template>
-        <template id="tpl-icon-download">
-            <Icon name="lucide:download" size={16} />
-        </template>
-        <template id="tpl-icon-trash">
-            <Icon name="lucide:trash" size={16} />
-        </template>
-    </div>
-
-    <main>
-        <div class="header-gastos">
-            <h1>Gestión Económica y Gastos</h1>
-            <p>
-                Sube los documentos y presupuestos (solo formato Excel) para
-                previsualizarlos o descargarlos.
-            </p>
+<Layout title="Gestión Económica y Gastos">
+    <main class="gestion-container">
+        <h1 class="page-title">Gestión Económica y Gastos</h1>
+        <div class="search">
+            <div class="search-box">
+                <label for="search-documents" class="search-label">
+                    Buscador de Reglamentos
+                </label>
+                <input
+                    type="text"
+                    id="search-documents"
+                    class="search-input"
+                    autocomplete="off"
+                />
+            </div>
+            <p class="search-help">Introduce una palabra clave.</p>
         </div>
 
-        <section class="upload-section">
-            <div class="upload-card">
-                <h3>
-                    <Icon name="lucide:file-up" size={24} /> Subir Documento
-                    Excel
-                </h3>
-                <form id="upload-form">
-                    <div class="form-group">
-                        <label for="file-title">Título del documento</label>
-                        <input
-                            type="text"
-                            id="file-title"
-                            required
-                            placeholder="Ej: Presupuesto Octubre 2026"
-                            autocomplete="off"
-                        />
+        <section class="cards-grid" id="cards-grid">
+            {registros.map((item) => (
+                <article
+                    class="card"
+                    data-title={item.titulo}
+                    data-detail-url={"/gastos/${item.slug}"}
+                    tabindex="0"
+                >
+                    <div class="card-header">
+                        <time class="card-date">{item.fecha}</time>
                     </div>
-                    <div class="form-group">
-                        <label for="file-input">
-                            Archivo Excel (.xlsx, .xls)
-                        </label>
-                        <input
-                            type="file"
-                            id="file-input"
-                            accept=".xlsx, .xls"
-                            required
-                        />
+                    <h2 class="card-title">{item.titulo}</h2>
+                    <div class="card-actions">
+                        <a
+                            href={item.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="action-link"
+                        >
+                            <img
+                                src="/icons/pdf.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="icon icon-pdf"
+                            />
+                            <span>PDF</span>
+                        </a>
+                        <a
+                            href={item.excelUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="action-link"
+                        >
+                            <img
+                                src="/icons/excel.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="icon icon-excel"
+                            />
+                            <span>Excel</span>
+                        </a>
+                        <a href={item.eventoUrl} class="action-link">
+                            <img
+                                src="/icons/calendar.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="icon icon-evento"
+                            />
+                            <span>Evento</span>
+                        </a>
                     </div>
-                    <button type="submit" class="btn-submit">
-                        Subir Archivo
-                    </button>
-                </form>
-            </div>
+                </article>
+            ))}
         </section>
 
-        <section class="documents-section">
-            <h3>Mis Guardados</h3>
-            <div class="documents-grid" id="documents-grid">
-                <p class="empty-state" id="empty-state">
-                    No hay documentos guardados aún.
-                </p>
-            </div>
-        </section>
-
-        <dialog id="preview-modal" class="preview-modal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 id="modal-title">Previsualización</h3>
-                    <button id="close-modal" class="close-btn">
-                        <Icon name="lucide:x" size={28} />
-                    </button>
-                </div>
-                <div id="modal-body" class="modal-body">
-                    <div class="loader" id="modal-loader">
-                        Cargando visor de Microsoft Office, por favor espera...
-                    </div>
-                    <div id="iframe-container" class="iframe-container"></div>
-                </div>
-            </div>
-        </dialog>
+        <p id="sin-resultados" class="empty-state" hidden>
+            No se encontraron registros que coincidan con la búsqueda
+        </p>
     </main>
+
+    <script>
+        const initSearch = () => {
+            const inputSearch = document.getElementById(
+                "search-documents",
+            ) as HTMLInputElement | null;
+            const cards = Array.from(
+                document.querySelectorAll<HTMLElement>("#cards-grid .card"),
+            );
+            const empty_msg = document.getElementById(
+                "sin-resultados",
+            ) as HTMLElement | null;
+
+            const normalizeText = (texto: string): string =>
+                texto
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .trim();
+
+            const filterCards = () => {
+                if (!inputSearch) return;
+
+                const query = normalizeText(inputSearch.value);
+                let visibles = 0;
+
+                cards.forEach((card) => {
+                    const title = normalizeText(card.dataset.title ?? "");
+                    const equal = query == "" || title.includes(query);
+
+                    card.hidden = !equal;
+                    if (equal) {
+                        visibles++;
+                    }
+                });
+
+                if (empty_msg) {
+                    empty_msg.hidden = visibles > 0;
+                }
+            };
+
+            if (inputSearch) {
+                //
+                inputSearch.removeEventListener("input", filterCards);
+                inputSearch.addEventListener("input", filterCards);
+
+                //
+                inputSearch.onkeyup = () => {
+                    filterCards();
+                }; //
+            }
+
+            cards.forEach((card) => {
+                card.onclick = (event: MouseEvent) => {
+                    const target = event.target as HTMLElement | null;
+                    if (
+                        target?.closest(
+                            ".card-actions, .action-link, a, button",
+                        )
+                    ) {
+                        return;
+                    }
+
+                    const detailUrl = card.dataset.detailUrl;
+                    if (detailUrl) {
+                        window.open(detailUrl, "_blank", "noopener,noreferrer");
+                    }
+                };
+
+                card.onkeydown = (event: KeyboardEvent) => {
+                    if (event.key === "Enter") {
+                        const target = event.target as HTMLElement | null;
+                        if (
+                            target?.closest(
+                                ".card-actions, .action-link, a, button",
+                            )
+                        ) {
+                            return;
+                        }
+                        const detailUrl = card.dataset.detailUrl;
+                        if (detailUrl) {
+                            window.open(
+                                detailUrl,
+                                "_blank",
+                                "noopener,noreferrer",
+                            );
+                        }
+                    }
+                };
+            });
+
+            filterCards();
+        };
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initSearch);
+        } else {
+            initSearch();
+        }
+
+        document.addEventListener("astro:page-load", initSearch);
+    </script>
 </Layout>
 
 <style>
-    main {
-        width: 95%;
-        max-width: 1300px;
+    .gestion-container {
+        max-width: 80rem;
         margin: 0 auto;
-        padding: 40px 20px;
-        font-family:
-            system-ui,
-            -apple-system,
-            sans-serif;
-    }
-    .header-gastos {
-        text-align: center;
-        margin-bottom: 40px;
-    }
-    .header-gastos h1 {
-        color: var(--ulpgc-blue, #0056b3);
-        font-size: 2.5rem;
-        margin-bottom: 10px;
-    }
-    .header-gastos p {
-        color: #666;
-        font-size: 1.1rem;
+        padding: 2.5rem 1.5rem;
     }
 
-    .upload-section {
-        display: flex;
-        justify-content: center;
-        margin-bottom: 50px;
-    }
-    .upload-card {
-        background: white;
-        width: 100%;
-        max-width: 600px;
-        padding: 30px;
-        border-radius: 16px;
-        border: 1px solid #e0e0e0;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-    }
-    .upload-card h3 {
-        color: var(--ulpgc-blue, #0056b3);
-        margin: 0 0 20px 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-    }
-    .form-group {
-        margin-bottom: 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-    .form-group label {
-        font-weight: 600;
-        color: #444;
-        font-size: 0.9rem;
-    }
-    .form-group input[type="text"],
-    .form-group input[type="file"] {
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 8px;
-        font-size: 1rem;
-        transition: border-color 0.2s;
-    }
-    .form-group input[type="text"]:focus {
-        border-color: var(--ulpgc-orange-dark, #e65100);
-        outline: none;
-    }
-    .btn-submit {
-        width: 100%;
-        background-color: var(--ulpgc-blue, #0056b3);
-        color: white;
-        padding: 12px;
-        border: none;
-        border-radius: 8px;
-        font-size: 1.1rem;
-        font-weight: bold;
-        cursor: pointer;
-        transition:
-            background-color 0.2s,
-            transform 0.1s;
-    }
-    .btn-submit:hover {
-        background-color: #004494;
-        transform: translateY(-2px);
-    }
-
-    .documents-section h3 {
-        color: var(--ulpgc-orange-dark, #e65100);
-        margin-bottom: 25px;
-        font-size: 1.8rem;
-        border-left: 4px solid var(--ulpgc-orange-dark, #e65100);
-        padding-left: 10px;
-    }
-    .documents-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 25px;
-    }
-    .empty-state {
-        grid-column: 1 / -1;
-        text-align: center;
-        color: #888;
-        font-style: italic;
-        background: #f9f9f9;
-        padding: 40px;
-        border-radius: 12px;
-    }
-
-    :global(.doc-card) {
-        background: #fbfaf9;
-        border: 1px solid #eee;
-        border-left: 5px solid var(--ulpgc-blue);
-        border-radius: 10px;
-        padding: 20px 25px;
-        display: flex;
-        flex-direction: column;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-        transition:
-            transform 0.2s ease,
-            box-shadow 0.2s ease;
-    }
-    :global(.doc-card:hover) {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-    }
-
-    :global(.doc-title) {
+    .page-title {
+        font-size: 2.25rem;
         font-weight: 700;
-        color: #444;
-        font-size: 1.05rem;
-        margin: 0 0 25px 0;
-        text-transform: uppercase;
-        text-align: left;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
+        color: var(--ulpgc-blue);
+        margin-bottom: 1.5rem;
     }
 
-    :global(.doc-icon) {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin-bottom: 25px;
+    .search {
+        margin-bottom: 2.5rem;
     }
 
-    :global(.doc-btn-preview),
-    :global(.doc-btn-download),
-    :global(.doc-btn-delete) {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        border: none;
-        cursor: pointer;
-        font-weight: 600;
-        color: white;
+    .search-box {
+        position: relative;
     }
 
-    :global(.doc-btn-preview) {
-        background-color: var(--ulpgc-blue, #0056b3);
-        padding: 12px;
+    .search-label {
+        position: absolute;
+        top: -0.65rem;
+        left: 1rem;
+        background-color: white;
+        padding: 0 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--ulpgc-blue);
+    }
+
+    .search-input {
         width: 100%;
-        margin-bottom: 20px;
-        border-radius: 25px;
-        transition: background 0.2s;
-    }
-    :global(.doc-btn-preview:hover) {
-        background-color: #004494;
-    }
-
-    :global(.doc-footer) {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: auto;
-        border-top: 1px solid #ebebeb;
-        padding-top: 15px;
+        height: 2.75rem;
+        padding: 0 1rem;
+        border-radius: 0.375rem;
+        border: 1px solid var(--ulpgc-blue);
+        color: #1f2937;
+        transition:
+            box-shadow 0.2s ease,
+            border-color 0.2s ease;
     }
 
-    :global(.doc-date) {
-        font-size: 0.8rem;
-        color: #a0a0a0;
-    }
-    :global(.doc-actions) {
-        display: flex;
-        gap: 8px;
+    .search-input:focus {
+        outline: none;
+        border-color: var(--ulpgc-blue);
+        box-shadow: 0 0 0 3px rgba(0, 102, 161, 0.2);
     }
 
-    :global(.doc-btn-download) {
-        background-color: var(--ulpgc-orange-dark, #e65100);
-        padding: 6px 14px;
-        font-size: 0.85rem;
-        border-radius: 12px;
-    }
-    :global(.doc-btn-download:hover) {
-        background-color: #cc4800;
+    .search-help {
+        margin-top: 0.375rem;
+        margin-left: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--ulpgc-gray);
     }
 
-    :global(.doc-btn-delete) {
-        background-color: #888888;
-        padding: 6px 14px;
-        font-size: 0.85rem;
-        border-radius: 12px;
-    }
-    :global(.doc-btn-delete:hover) {
-        background-color: #666666;
+    .cards-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem 2.5rem;
     }
 
-    .preview-modal {
-        width: 95%;
-        max-width: 1200px;
-        height: 85vh;
-        border: none;
-        border-radius: 16px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-        padding: 0;
-        margin: auto;
-        overflow: hidden;
+    @media (min-width: 768px) {
+        .cards-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
     }
-    .preview-modal::backdrop {
-        background: rgba(0, 0, 0, 0.6);
-        backdrop-filter: blur(3px);
+
+    @media (min-width: 1024px) {
+        .cards-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
     }
-    .modal-content {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-    }
-    .modal-header {
-        background: var(--ulpgc-blue, #0056b3);
-        color: white;
-        padding: 15px 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        z-index: 10;
-    }
-    .modal-header h3 {
-        margin: 0;
-        font-size: 1.2rem;
-    }
-    .close-btn {
-        background: none;
-        border: none;
-        color: white;
+
+    .card {
+        background-color: #f4f9fd;
+        border: 1px solid var(--ulpgc-blue);
+        border-radius: 0.75rem;
         cursor: pointer;
-        line-height: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0.8;
-        transition: opacity 0.2s;
-    }
-    .close-btn:hover {
-        opacity: 1;
-    }
-    .modal-body {
-        flex-grow: 1;
-        background: #f8f9fa;
+        padding: 1.25rem;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
         display: flex;
         flex-direction: column;
+        justify-content: space-between;
+        min-height: 9.75rem;
+        transition:
+            box-shadow 0.2s ease,
+            transform 0.2s ease;
     }
-    #modal-loader {
+
+    .card:hover {
+        box-shadow: 0 6px 14px rgba(0, 102, 161, 0.15);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .card-date {
+        font-size: 0.6875rem;
+        color: var(--ulpgc-gray);
+        font-weight: 500;
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--ulpgc-orange);
+        margin: 0.5rem 0;
+    }
+
+    .card-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 0.25rem 0;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--ulpgc-blue-dark);
+    }
+
+    .action-link {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        color: inherit;
+        text-decoration: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .action-link:hover {
+        opacity: 0.75;
+    }
+
+    .icon {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .icon-pdf {
+        filter: invert(22%) sepia(89%) saturate(5502%) hue-rotate(352deg)
+            brightness(94%) contrast(96%);
+    }
+
+    .icon-excel {
+        filter: invert(25%) sepia(79%) saturate(1022%) hue-rotate(115deg)
+            brightness(94%) contrast(97%);
+    }
+
+    .icon-evento {
+        filter: invert(19%) sepia(87%) saturate(2675%) hue-rotate(266deg)
+            brightness(86%) contrast(103%);
+    }
+
+    .empty-state {
+        margin-top: 2rem;
         text-align: center;
-        color: #666;
-        font-style: italic;
-        padding: 20px;
+        color: var(--ulpgc-gray);
+        font-size: 0.95rem;
+        font-weight: 500;
     }
-    .iframe-container {
-        flex-grow: 1;
-        width: 100%;
-        height: 100%;
-        display: flex;
-    }
-    :global(.iframe-container iframe) {
-        width: 100%;
-        height: 100%;
-        border: none;
-        flex-grow: 1;
+
+    .card[hidden],
+    .empty-state[hidden] {
+        display: none;
     }
 </style>
-
-<script>
-    type DocumentFile = {
-        id: string;
-        title: string;
-        file: File;
-        date: string;
-    };
-
-    document.addEventListener("DOMContentLoaded", () => {
-        let filesData: DocumentFile[] = [];
-
-        const uploadForm = document.getElementById(
-            "upload-form",
-        ) as HTMLFormElement;
-        const titleInput = document.getElementById(
-            "file-title",
-        ) as HTMLInputElement;
-        const fileInput = document.getElementById(
-            "file-input",
-        ) as HTMLInputElement;
-        const grid = document.getElementById("documents-grid");
-        const emptyState = document.getElementById("empty-state");
-
-        const modal = document.getElementById(
-            "preview-modal",
-        ) as HTMLDialogElement;
-        const closeModalBtn = document.getElementById("close-modal");
-        const modalTitle = document.getElementById("modal-title");
-        const modalLoader = document.getElementById("modal-loader");
-        const iframeContainer = document.getElementById("iframe-container");
-
-        const tplExcel = document.getElementById(
-            "tpl-icon-excel",
-        ) as HTMLTemplateElement;
-        const tplEye = document.getElementById(
-            "tpl-icon-eye",
-        ) as HTMLTemplateElement;
-        const tplDownload = document.getElementById(
-            "tpl-icon-download",
-        ) as HTMLTemplateElement;
-        const tplTrash = document.getElementById(
-            "tpl-icon-trash",
-        ) as HTMLTemplateElement;
-
-        uploadForm?.addEventListener("submit", (e) => {
-            e.preventDefault();
-
-            if (!fileInput.files || fileInput.files.length === 0) return;
-            const file = fileInput.files[0];
-            const title = titleInput.value.trim() || file.name;
-
-            const newDoc = {
-                id: "doc_" + Date.now(),
-                title: title,
-                file: file,
-                date: new Date().toLocaleDateString("es-ES", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                }),
-            };
-
-            filesData.push(newDoc);
-            uploadForm.reset();
-            renderGrid();
-        });
-
-        function renderGrid() {
-            if (!grid) return;
-            grid.innerHTML = "";
-
-            if (filesData.length === 0) {
-                if (emptyState) grid.appendChild(emptyState);
-                return;
-            }
-
-            filesData.forEach((doc) => {
-                const card = document.createElement("div");
-                card.className = "doc-card";
-
-                const titleEl = document.createElement("h4");
-                titleEl.className = "doc-title";
-                titleEl.textContent = doc.title;
-                titleEl.title = doc.title;
-
-                const iconEl = document.createElement("div");
-                iconEl.className = "doc-icon";
-                if (tplExcel)
-                    iconEl.appendChild(tplExcel.content.cloneNode(true));
-
-                const btnPreview = document.createElement("button");
-                btnPreview.className = "doc-btn-preview";
-                if (tplEye)
-                    btnPreview.appendChild(tplEye.content.cloneNode(true));
-                btnPreview.appendChild(
-                    document.createTextNode(" Previsualizar"),
-                );
-                btnPreview.onclick = () => openPreview(doc);
-
-                const footer = document.createElement("div");
-                footer.className = "doc-footer";
-
-                const dateEl = document.createElement("span");
-                dateEl.className = "doc-date";
-                dateEl.textContent = doc.date;
-
-                const actionsDiv = document.createElement("div");
-                actionsDiv.className = "doc-actions";
-
-                const btnDownload = document.createElement("button");
-                btnDownload.className = "doc-btn-download";
-                btnDownload.title = "Descargar";
-                if (tplDownload)
-                    btnDownload.appendChild(
-                        tplDownload.content.cloneNode(true),
-                    );
-                btnDownload.onclick = () => downloadFile(doc);
-
-                const btnDelete = document.createElement("button");
-                btnDelete.className = "doc-btn-delete";
-                btnDelete.title = "Borrar";
-                if (tplTrash)
-                    btnDelete.appendChild(tplTrash.content.cloneNode(true));
-                btnDelete.onclick = () => {
-                    filesData = filesData.filter((d) => d.id !== doc.id);
-                    renderGrid();
-                };
-
-                actionsDiv.appendChild(btnDownload);
-                actionsDiv.appendChild(btnDelete);
-                footer.appendChild(dateEl);
-                footer.appendChild(actionsDiv);
-
-                card.appendChild(titleEl);
-                card.appendChild(iconEl);
-                card.appendChild(btnPreview);
-                card.appendChild(footer);
-                grid.appendChild(card);
-            });
-        }
-
-        function openPreview(doc: DocumentFile) {
-            if (!modal || !modalTitle || !modalLoader || !iframeContainer)
-                return;
-
-            modalTitle.textContent = doc.title;
-            modalLoader.style.display = "block";
-            iframeContainer.innerHTML = "";
-            modal.showModal();
-
-            const excelPublico =
-                "https://raw.githubusercontent.com/deii-ulpgc-tecnologia/Prueba_Back_Excel/main/Libro2.xlsx";
-            const urlMicrosoft = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(excelPublico)}`;
-
-            const iframe = document.createElement("iframe");
-            iframe.src = urlMicrosoft;
-            iframe.style.width = "100%";
-            iframe.style.height = "100%";
-            iframe.style.border = "none";
-
-            iframe.onload = () => {
-                modalLoader.style.display = "none";
-            };
-
-            iframeContainer.appendChild(iframe);
-        }
-
-        function downloadFile(doc: DocumentFile) {
-            const url = URL.createObjectURL(doc.file);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = doc.file.name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        closeModalBtn?.addEventListener("click", () => {
-            modal.close();
-            if (iframeContainer) iframeContainer.innerHTML = "";
-        });
-
-        modal?.addEventListener("click", (e) => {
-            const dialogDimensions = modal.getBoundingClientRect();
-            if (
-                e.clientX < dialogDimensions.left ||
-                e.clientX > dialogDimensions.right ||
-                e.clientY < dialogDimensions.top ||
-                e.clientY > dialogDimensions.bottom
-            ) {
-                modal.close();
-                if (iframeContainer) iframeContainer.innerHTML = "";
-            }
-        });
-    });
-</script>
