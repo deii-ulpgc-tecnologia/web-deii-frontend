@@ -1,4 +1,4 @@
-import type { ROLES } from "@/constants/Roles";
+import type { Permission } from "@/constants/Permissions";
 import type { PATHS } from "@/constants/Site";
 
 export interface NavigationItem {
@@ -6,5 +6,5 @@ export interface NavigationItem {
     path: (typeof PATHS)[keyof typeof PATHS];
     icon: string;
     children?: NavigationItem[];
-    permissions?: (typeof ROLES)[number]["id"][];
+    permissions?: Permission;
 }
