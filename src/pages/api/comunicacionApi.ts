@@ -5,7 +5,6 @@ import {
     saveAllItems,
     type ManagedItem,
 } from "@/lib/comunicacion";
-import { markdownToHtml } from "@/lib/markdown";
 
 export const prerender = false;
 
@@ -43,7 +42,7 @@ export const POST: APIRoute = async ({ request }) => {
                     ? body.externalUrl.trim()
                     : undefined,
             image: String(body.image ?? "").trim(),
-            content: markdownToHtml(String(body.content ?? "")),
+            content: String(body.content ?? "").trim(),
             publishedAt: body.publishedAt
                 ? new Date(body.publishedAt).toISOString()
                 : new Date().toISOString(),
@@ -101,7 +100,7 @@ export const PUT: APIRoute = async ({ request }) => {
                     ? body.externalUrl.trim()
                     : undefined,
             image: String(body.image ?? "").trim(),
-            content: markdownToHtml(String(body.content ?? "")),
+            content: String(body.content ?? "").trim(),
             publishedAt: body.publishedAt
                 ? new Date(body.publishedAt).toISOString()
                 : items[index].publishedAt,

@@ -301,114 +301,172 @@ const sortedItems = [...items].sort(
                         </div>
                     </div>
 
-                    <!-- COLUMNA DERECHA: Markdown + Vista previa -->
+                    <!-- COLUMNA DERECHA: TipTap en modo texto plano (Markdown) -->
                     <div class="editor-col-right">
-                        <div class="md-right-header">
-                            <label for="item-content">
-                                Contenido (Markdown) *
+                        <div class="rt-right-header">
+                            <label id="label-editor-content">
+                                Contenido (Markdown en texto plano) *
                             </label>
                             <span class="dz-inline-hint">
-                                Arrastra imágenes o archivos directamente al
-                                recuadro
+                                Pulsa "Vista previa" para ver el formato
+                                aplicado
                             </span>
                         </div>
 
-                        <div class="md-editor-wrapper" id="md-drop-container">
-                            <div class="md-toolbar">
-                                <div class="md-tools">
+                        <div class="tiptap-wrapper" id="tiptap-drop-container">
+                            <div
+                                class="tiptap-toolbar"
+                                role="toolbar"
+                                aria-label="Insertar formato Markdown"
+                            >
+                                <div class="tiptap-group">
                                     <button
                                         type="button"
                                         data-md="bold"
-                                        title="Negrita"
+                                        title="Negrita (**texto**)"
                                     >
                                         <strong>B</strong>
                                     </button>
                                     <button
                                         type="button"
                                         data-md="italic"
-                                        title="Cursiva"
+                                        title="Cursiva (*texto*)"
                                     >
                                         <em>I</em>
                                     </button>
                                     <button
                                         type="button"
+                                        data-md="underline"
+                                        title="Subrayado (<u>texto</u>)"
+                                    >
+                                        <u>U</u>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-md="strike"
+                                        title="Tachado (~~texto~~)"
+                                    >
+                                        <s>S</s>
+                                    </button>
+                                </div>
+
+                                <span
+                                    class="toolbar-sep"
+                                    aria-hidden="true"
+                                ></span>
+
+                                <div class="tiptap-group">
+                                    <button
+                                        type="button"
+                                        data-md="paragraph"
+                                        title="Quitar prefijo de línea"
+                                    >
+                                        P
+                                    </button>
+                                    <button
+                                        type="button"
                                         data-md="h2"
-                                        title="Subtítulo"
+                                        title="Subtítulo (## )"
                                     >
                                         H2
                                     </button>
                                     <button
                                         type="button"
                                         data-md="h3"
-                                        title="Sección"
+                                        title="Apartado (### )"
                                     >
                                         H3
                                     </button>
                                     <button
                                         type="button"
-                                        data-md="list"
-                                        title="Lista"
+                                        data-md="bulletList"
+                                        title="Lista con viñetas (- )"
                                     >
                                         • Lista
                                     </button>
                                     <button
                                         type="button"
-                                        data-md="quote"
-                                        title="Cita"
+                                        data-md="orderedList"
+                                        title="Lista numerada (1. )"
                                     >
-                                        ❝ Cita
+                                        1. Lista
                                     </button>
+                                    <button
+                                        type="button"
+                                        data-md="blockquote"
+                                        title="Cita (> )"
+                                    >
+                                        ❝
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-md="hr"
+                                        title="Separador horizontal (---)"
+                                    >
+                                        —
+                                    </button>
+                                </div>
+
+                                <span
+                                    class="toolbar-sep"
+                                    aria-hidden="true"
+                                ></span>
+
+                                <div class="tiptap-group">
                                     <button
                                         type="button"
                                         data-md="link"
-                                        title="Insertar enlace"
+                                        title="Insertar enlace ([texto](url))"
                                     >
-                                        🔗 Enlace
+                                        🔗
                                     </button>
                                     <button
                                         type="button"
-                                        id="btn-upload-md-file"
-                                        class="btn-insert-img"
+                                        data-md="imageUrl"
+                                        title="Insertar imagen por URL"
                                     >
-                                        📎 Subir archivo / imagen
+                                        Imagen URL
+                                    </button>
+                                    <button
+                                        type="button"
+                                        id="btn-upload-editor-file"
+                                        class="btn-insert-img"
+                                        title="Subir archivo o imagen"
+                                    >
+                                        Subir
                                     </button>
                                     <input
                                         type="file"
-                                        id="md-file-input"
+                                        id="editor-file-input"
+                                        multiple
                                         hidden
                                     />
                                 </div>
 
-                                <div class="md-modes">
+                                <span
+                                    class="toolbar-sep"
+                                    aria-hidden="true"
+                                ></span>
+
+                                <div class="tiptap-group">
                                     <button
                                         type="button"
-                                        class="md-mode-btn active"
-                                        data-mode="write"
+                                        data-md="undo"
+                                        title="Deshacer (Ctrl+Z)"
                                     >
-                                        Markdown
+                                        ↶
                                     </button>
                                     <button
                                         type="button"
-                                        class="md-mode-btn"
-                                        data-mode="preview"
+                                        data-md="redo"
+                                        title="Rehacer (Ctrl+Y)"
                                     >
-                                        Vista previa
+                                        ↷
                                     </button>
                                 </div>
                             </div>
 
-                            <textarea
-                                id="item-content"
-                                name="content"
-                                rows="18"
-                                placeholder="Escribe en Markdown o arrastra aquí imágenes y archivos adjuntos..."
-                                required
-                            ></textarea>
-
-                            <div
-                                id="md-preview-pane"
-                                class="md-preview hidden"
-                            ></div>
+                            <div id="tiptap-editor" class="tiptap-editor"></div>
                         </div>
                     </div>
                 </div>
@@ -420,6 +478,9 @@ const sortedItems = [...items].sort(
                         class="btn-secondary"
                     >
                         Cancelar
+                    </button>
+                    <button type="button" id="btn-preview" class="btn-preview">
+                        👁 Vista previa
                     </button>
                     <button type="submit" id="btn-guardar" class="btn-primary">
                         Guardar publicación
@@ -520,18 +581,158 @@ const sortedItems = [...items].sort(
                 </article>
             ))}
         </div>
+
+        <!-- Modal de vista previa -->
+        <div
+            id="preview-modal"
+            class="preview-modal hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="preview-modal-label"
+        >
+            <div class="preview-dialog">
+                <div class="preview-topbar">
+                    <span id="preview-modal-label">
+                        Vista previa de publicación
+                    </span>
+                    <button
+                        type="button"
+                        id="btn-cerrar-preview"
+                        class="btn-close"
+                        aria-label="Cerrar vista previa"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <div class="preview-scroll">
+                    <article class="preview-article">
+                        <div
+                            id="preview-banner-wrap"
+                            class="preview-banner hidden"
+                        >
+                            <img id="preview-banner-img" src="" alt="" />
+                        </div>
+
+                        <header class="preview-header">
+                            <div class="preview-meta-top">
+                                <time id="preview-date" class="hidden"></time>
+                                <span
+                                    id="preview-location"
+                                    class="preview-location hidden"
+                                ></span>
+                            </div>
+
+                            <h1 id="preview-title"></h1>
+
+                            <div
+                                id="preview-tags"
+                                class="preview-tags hidden"
+                            ></div>
+                        </header>
+
+                        <div id="preview-body" class="preview-texto"></div>
+                    </article>
+                </div>
+
+                <div class="preview-footer">
+                    <button
+                        type="button"
+                        id="btn-cerrar-preview-footer"
+                        class="btn-secondary"
+                    >
+                        Seguir editando
+                    </button>
+                </div>
+            </div>
+        </div>
     </main>
 </Layout>
 
 <script>
-    import { markdownToHtml, htmlToMarkdown } from "@/lib/markdown";
+    import { Editor, type JSONContent } from "@tiptap/core";
+    import StarterKit from "@tiptap/starter-kit";
+    import Placeholder from "@tiptap/extension-placeholder";
     import type { ManagedItem } from "@/lib/comunicacion";
+    import { markdownToHtml, htmlToMarkdown } from "@/lib/markdown";
 
     interface UploadResponse {
         ok: boolean;
         url: string;
         name: string;
         isImage: boolean;
+    }
+
+    function escapeHtml(text: string): string {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function hasSemanticHtml(html: string): boolean {
+        return /<(h[1-6]|strong|b|em|i|u|s|del|ul|ol|li|blockquote|a|img|table|pre|code|hr)\b/i.test(
+            html,
+        );
+    }
+
+    function convertMarkdownToRenderedHtml(markdown: string): string {
+        // Normaliza <h1> a <h2> porque el <h1> de la página está reservado al título
+        return markdownToHtml(
+            markdown.replace(/\r\n/g, "\n").replace(/\r/g, "\n"),
+        )
+            .replace(/<(\/?)h1\b/gi, "<$1h2")
+            .trim();
+    }
+
+    function storedContentToMarkdown(raw: string): string {
+        const trimmed = raw.trim();
+        if (!trimmed) return "";
+
+        if (!/<[a-z][\s\S]*>/i.test(trimmed)) {
+            return trimmed.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        }
+
+        // Si solo contiene <p>/<br> (texto Markdown guardado en bruto), extraer sin escapar símbolos
+        if (!hasSemanticHtml(trimmed)) {
+            const doc = new DOMParser().parseFromString(trimmed, "text/html");
+            const blocks = Array.from(doc.body.children);
+            if (blocks.length > 0 && blocks.every((el) => el.tagName === "P")) {
+                return blocks
+                    .map((p) => {
+                        const clone = p.cloneNode(true) as HTMLElement;
+                        clone
+                            .querySelectorAll("br")
+                            .forEach((br) => br.replaceWith("\n"));
+                        return clone.textContent ?? "";
+                    })
+                    .join("\n");
+            }
+        }
+
+        return htmlToMarkdown(trimmed)
+            .replace(/\r\n/g, "\n")
+            .replace(/\r/g, "\n");
+    }
+
+    function plainTextToTiptapDoc(text: string): JSONContent {
+        const lines = text
+            .replace(/\r\n/g, "\n")
+            .replace(/\r/g, "\n")
+            .split("\n");
+        return {
+            type: "doc",
+            content: lines.map((line) =>
+                line.length > 0
+                    ? {
+                          type: "paragraph",
+                          content: [{ type: "text", text: line }],
+                      }
+                    : { type: "paragraph" },
+            ),
+        };
     }
 
     const panelEditor = document.getElementById("panel-editor") as HTMLElement;
@@ -580,14 +781,446 @@ const sortedItems = [...items].sort(
     const inputImage = document.getElementById(
         "item-image",
     ) as HTMLInputElement;
-    const inputContent = document.getElementById(
-        "item-content",
-    ) as HTMLTextAreaElement;
-    const previewPane = document.getElementById(
-        "md-preview-pane",
-    ) as HTMLElement;
 
-    function updateTypeFields() {
+    const tiptapDropContainer = document.getElementById(
+        "tiptap-drop-container",
+    ) as HTMLElement;
+    const tiptapMount = document.getElementById("tiptap-editor") as HTMLElement;
+    const editorFileInput = document.getElementById(
+        "editor-file-input",
+    ) as HTMLInputElement;
+    const btnUploadEditorFile = document.getElementById(
+        "btn-upload-editor-file",
+    ) as HTMLButtonElement;
+
+    // --- SUBIDA DE ARCHIVOS ---
+    async function uploadFile(file: File): Promise<UploadResponse | null> {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+        });
+
+        if (!res.ok) {
+            alert(`No se pudo subir el archivo "${file.name}".`);
+            return null;
+        }
+        return (await res.json()) as UploadResponse;
+    }
+
+    // --- INICIALIZACIÓN DE TIPTAP EN MODO TEXTO PLANO ---
+    const editor = new Editor({
+        element: tiptapMount,
+        enableInputRules: false,
+        enablePasteRules: false,
+        extensions: [
+            StarterKit.configure({
+                blockquote: false,
+                bold: false,
+                bulletList: false,
+                code: false,
+                codeBlock: false,
+                dropcursor: false,
+                gapcursor: false,
+                hardBreak: false,
+                heading: false,
+                horizontalRule: false,
+                italic: false,
+                listItem: false,
+                orderedList: false,
+                strike: false,
+            }),
+            Placeholder.configure({
+                placeholder:
+                    'Escribe o pega tu contenido en Markdown (texto plano). Pulsa "Vista previa" para ver el resultado...',
+            }),
+        ],
+        content: plainTextToTiptapDoc(""),
+        editorProps: {
+            handleDrop: (_view, event, _slice, moved) => {
+                if (
+                    !moved &&
+                    event.dataTransfer?.files &&
+                    event.dataTransfer.files.length > 0
+                ) {
+                    event.preventDefault();
+                    tiptapDropContainer.classList.remove("drag-over");
+                    void handleEditorFiles(event.dataTransfer.files);
+                    return true;
+                }
+                return false;
+            },
+            handlePaste: (_view, event) => {
+                const files = event.clipboardData?.files;
+                if (files && files.length > 0) {
+                    event.preventDefault();
+                    void handleEditorFiles(files);
+                    return true;
+                }
+
+                // Forzar pegado siempre en texto plano sin aplicar formato visual
+                const plainText = event.clipboardData?.getData("text/plain");
+                if (typeof plainText === "string" && plainText.length > 0) {
+                    event.preventDefault();
+                    insertPlainText(plainText);
+                    return true;
+                }
+
+                return false;
+            },
+        },
+    });
+
+    function getPlainMarkdown(): string {
+        const lines: string[] = [];
+        editor.state.doc.forEach((node) => {
+            lines.push(node.textContent);
+        });
+        return lines.join("\n");
+    }
+
+    function posToTextOffset(targetPos: number): number {
+        let offset = 0;
+        let found = false;
+        let index = 0;
+
+        editor.state.doc.forEach((node, nodePos) => {
+            if (found) return;
+            if (index > 0) offset += 1;
+
+            const contentStart = nodePos + 1;
+            const contentEnd = contentStart + node.content.size;
+
+            if (targetPos <= contentEnd) {
+                offset += Math.max(0, targetPos - contentStart);
+                found = true;
+            } else {
+                offset += node.textContent.length;
+            }
+            index++;
+        });
+
+        return offset;
+    }
+
+    function textOffsetToPos(targetOffset: number): number {
+        let currentOffset = 0;
+        let resultPos = 1;
+        let found = false;
+        let index = 0;
+
+        editor.state.doc.forEach((node, nodePos) => {
+            if (found) return;
+            if (index > 0) currentOffset += 1;
+
+            const len = node.textContent.length;
+            if (targetOffset <= currentOffset + len) {
+                const within = Math.max(0, targetOffset - currentOffset);
+                resultPos = nodePos + 1 + within;
+                found = true;
+            } else {
+                currentOffset += len;
+                resultPos = nodePos + 1 + len;
+            }
+            index++;
+        });
+
+        return Math.max(
+            1,
+            Math.min(resultPos, editor.state.doc.content.size - 1),
+        );
+    }
+
+    function insertPlainText(text: string): void {
+        const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        const { from, to } = editor.state.selection;
+        const startOffset = posToTextOffset(from);
+        const endOffset = posToTextOffset(to);
+        const fullText = getPlainMarkdown();
+
+        const nextText =
+            fullText.slice(0, startOffset) +
+            normalized +
+            fullText.slice(endOffset);
+        const caretOffset = startOffset + normalized.length;
+
+        editor.commands.setContent(plainTextToTiptapDoc(nextText));
+        editor
+            .chain()
+            .setTextSelection({
+                from: textOffsetToPos(caretOffset),
+                to: textOffsetToPos(caretOffset),
+            })
+            .focus()
+            .run();
+    }
+
+    function wrapSelectionInMarkdown(
+        before: string,
+        after = "",
+        placeholder = "",
+    ): void {
+        const { from, to } = editor.state.selection;
+        const startOffset = posToTextOffset(from);
+        const endOffset = posToTextOffset(to);
+        const fullText = getPlainMarkdown();
+        const selected = fullText.slice(startOffset, endOffset);
+        const content = selected || placeholder;
+        const replacement = `${before}${content}${after}`;
+        const nextText =
+            fullText.slice(0, startOffset) +
+            replacement +
+            fullText.slice(endOffset);
+
+        const selFromOffset = startOffset + before.length;
+        const selToOffset = selFromOffset + content.length;
+
+        editor.commands.setContent(plainTextToTiptapDoc(nextText));
+        editor
+            .chain()
+            .setTextSelection({
+                from: textOffsetToPos(selFromOffset),
+                to: textOffsetToPos(selToOffset),
+            })
+            .focus()
+            .run();
+    }
+
+    function prefixSelectedLines(
+        prefixFn: (index: number) => string,
+        emptyPlaceholder: string,
+    ): void {
+        const { from, to } = editor.state.selection;
+        const startOffset = posToTextOffset(from);
+        const endOffset = posToTextOffset(to);
+        const fullText = getPlainMarkdown();
+
+        const lineStart =
+            startOffset === 0
+                ? 0
+                : fullText.lastIndexOf("\n", startOffset - 1) + 1;
+        const nextNewline = fullText.indexOf("\n", endOffset);
+        const lineEnd = nextNewline === -1 ? fullText.length : nextNewline;
+
+        const blockLines = fullText.slice(lineStart, lineEnd).split("\n");
+
+        if (blockLines.length === 1 && !blockLines[0].trim()) {
+            const prefix = prefixFn(0);
+            const replacement = `${prefix}${emptyPlaceholder}`;
+            const nextText =
+                fullText.slice(0, lineStart) +
+                replacement +
+                fullText.slice(lineEnd);
+            const selFromOffset = lineStart + prefix.length;
+            const selToOffset = selFromOffset + emptyPlaceholder.length;
+
+            editor.commands.setContent(plainTextToTiptapDoc(nextText));
+            editor
+                .chain()
+                .setTextSelection({
+                    from: textOffsetToPos(selFromOffset),
+                    to: textOffsetToPos(selToOffset),
+                })
+                .focus()
+                .run();
+            return;
+        }
+
+        const updated = blockLines
+            .map((line, idx) => `${prefixFn(idx)}${line}`)
+            .join("\n");
+        const nextText =
+            fullText.slice(0, lineStart) + updated + fullText.slice(lineEnd);
+
+        editor.commands.setContent(plainTextToTiptapDoc(nextText));
+        editor
+            .chain()
+            .setTextSelection({
+                from: textOffsetToPos(lineStart),
+                to: textOffsetToPos(lineStart + updated.length),
+            })
+            .focus()
+            .run();
+    }
+
+    function clearLinePrefixes(): void {
+        const { from, to } = editor.state.selection;
+        const startOffset = posToTextOffset(from);
+        const endOffset = posToTextOffset(to);
+        const fullText = getPlainMarkdown();
+
+        const lineStart =
+            startOffset === 0
+                ? 0
+                : fullText.lastIndexOf("\n", startOffset - 1) + 1;
+        const nextNewline = fullText.indexOf("\n", endOffset);
+        const lineEnd = nextNewline === -1 ? fullText.length : nextNewline;
+
+        const updated = fullText
+            .slice(lineStart, lineEnd)
+            .split("\n")
+            .map((line) =>
+                line.replace(/^(#{1,6}\s+|>\s*|[-*+]\s+|\d+\.\s+)/, ""),
+            )
+            .join("\n");
+
+        const nextText =
+            fullText.slice(0, lineStart) + updated + fullText.slice(lineEnd);
+
+        editor.commands.setContent(plainTextToTiptapDoc(nextText));
+        editor
+            .chain()
+            .setTextSelection({
+                from: textOffsetToPos(lineStart),
+                to: textOffsetToPos(lineStart + updated.length),
+            })
+            .focus()
+            .run();
+    }
+
+    async function handleEditorFiles(files: FileList | null): Promise<void> {
+        if (!files || files.length === 0) return;
+
+        const snippets: string[] = [];
+        for (const file of Array.from(files)) {
+            const uploaded = await uploadFile(file);
+            if (!uploaded) continue;
+
+            if (uploaded.isImage) {
+                snippets.push(`![${uploaded.name}](${uploaded.url})`);
+            } else {
+                snippets.push(
+                    `[📎 Descargar ${uploaded.name}](${uploaded.url})`,
+                );
+            }
+        }
+
+        if (snippets.length > 0) {
+            const prefix = !getPlainMarkdown().trim() ? "" : "\n\n";
+            insertPlainText(`${prefix}${snippets.join("\n\n")}\n\n`);
+        }
+    }
+
+    function updateHistoryButtons(): void {
+        const undoBtn = document.querySelector(
+            '[data-md="undo"]',
+        ) as HTMLButtonElement | null;
+        const redoBtn = document.querySelector(
+            '[data-md="redo"]',
+        ) as HTMLButtonElement | null;
+        if (undoBtn) undoBtn.disabled = !editor.can().undo();
+        if (redoBtn) redoBtn.disabled = !editor.can().redo();
+    }
+
+    editor.on("transaction", updateHistoryButtons);
+    updateHistoryButtons();
+
+    document.querySelectorAll("[data-md]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const action = (btn as HTMLElement).dataset.md;
+            switch (action) {
+                case "bold":
+                    wrapSelectionInMarkdown("**", "**", "texto en negrita");
+                    break;
+                case "italic":
+                    wrapSelectionInMarkdown("*", "*", "texto en cursiva");
+                    break;
+                case "underline":
+                    wrapSelectionInMarkdown("<u>", "</u>", "texto subrayado");
+                    break;
+                case "strike":
+                    wrapSelectionInMarkdown("~~", "~~", "texto tachado");
+                    break;
+                case "paragraph":
+                    clearLinePrefixes();
+                    break;
+                case "h2":
+                    prefixSelectedLines(() => "## ", "Subtítulo");
+                    break;
+                case "h3":
+                    prefixSelectedLines(() => "### ", "Apartado");
+                    break;
+                case "bulletList":
+                    prefixSelectedLines(() => "- ", "Elemento de lista");
+                    break;
+                case "orderedList":
+                    prefixSelectedLines(
+                        (idx) => `${idx + 1}. `,
+                        "Elemento de lista",
+                    );
+                    break;
+                case "blockquote":
+                    prefixSelectedLines(() => "> ", "Texto citado");
+                    break;
+                case "hr": {
+                    const prefix = !getPlainMarkdown().trim() ? "" : "\n\n";
+                    insertPlainText(`${prefix}---\n\n`);
+                    break;
+                }
+                case "link": {
+                    const url = prompt(
+                        "Introduce la URL del enlace:",
+                        "https://",
+                    );
+                    if (url && url.trim()) {
+                        wrapSelectionInMarkdown(
+                            "[",
+                            `](${url.trim()})`,
+                            "texto del enlace",
+                        );
+                    }
+                    break;
+                }
+                case "imageUrl": {
+                    const url = prompt(
+                        "Introduce la URL de la imagen:",
+                        "https://",
+                    );
+                    if (url && url.trim()) {
+                        const alt =
+                            prompt(
+                                "Texto alternativo o descripción (opcional):",
+                                "",
+                            ) ?? "";
+                        insertPlainText(`![${alt.trim()}](${url.trim()})`);
+                    }
+                    break;
+                }
+                case "undo":
+                    editor.chain().focus().undo().run();
+                    break;
+                case "redo":
+                    editor.chain().focus().redo().run();
+                    break;
+            }
+        });
+    });
+
+    btnUploadEditorFile.addEventListener("click", () =>
+        editorFileInput.click(),
+    );
+    editorFileInput.addEventListener("change", () => {
+        void handleEditorFiles(editorFileInput.files);
+        editorFileInput.value = "";
+    });
+
+    tiptapDropContainer.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        tiptapDropContainer.classList.add("drag-over");
+    });
+    tiptapDropContainer.addEventListener("dragleave", (e) => {
+        if (!tiptapDropContainer.contains(e.relatedTarget as Node | null)) {
+            tiptapDropContainer.classList.remove("drag-over");
+        }
+    });
+    tiptapDropContainer.addEventListener("drop", () => {
+        tiptapDropContainer.classList.remove("drag-over");
+    });
+
+    // --- CAMPOS DE TIPO Y FECHA ---
+    function updateTypeFields(): void {
         const isEvent = selectType.value === "event";
         document.querySelectorAll(".event-only").forEach((el) => {
             (el as HTMLElement).style.display = isEvent ? "" : "none";
@@ -633,6 +1266,7 @@ const sortedItems = [...items].sort(
         });
     });
 
+    // --- GESTIÓN DE ETIQUETAS (#) ---
     const tagsSelector = document.getElementById(
         "tags-selector",
     ) as HTMLElement;
@@ -672,10 +1306,10 @@ const sortedItems = [...items].sort(
                 .map(
                     (t) => `
                     <label class="tag-chip">
-                        <input type="checkbox" name="tags" value="${t}" ${
+                        <input type="checkbox" name="tags" value="${escapeHtml(t)}" ${
                             previouslySelected.has(t) ? "checked" : ""
                         } />
-                        <span>#${t}</span>
+                        <span>#${escapeHtml(t)}</span>
                     </label>
                 `,
                 )
@@ -695,7 +1329,7 @@ const sortedItems = [...items].sort(
         return checked.map((c) => c.value);
     }
 
-    function setSelectedTags(tags: string[] = []) {
+    function setSelectedTags(tags: string[] = []): void {
         const set = new Set(tags);
         const checkboxes = Array.from(
             tagsSelector.querySelectorAll('input[name="tags"]'),
@@ -705,22 +1339,7 @@ const sortedItems = [...items].sort(
         });
     }
 
-    async function uploadFile(file: File): Promise<UploadResponse | null> {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const res = await fetch("/api/upload", {
-            method: "POST",
-            body: formData,
-        });
-
-        if (!res.ok) {
-            alert(`No se pudo subir el archivo "${file.name}".`);
-            return null;
-        }
-        return (await res.json()) as UploadResponse;
-    }
-
+    // --- DROPZONE DEL BANNER ---
     const bannerDropzone = document.getElementById(
         "banner-dropzone",
     ) as HTMLElement;
@@ -731,7 +1350,7 @@ const sortedItems = [...items].sort(
         "banner-preview-thumb",
     ) as HTMLImageElement;
 
-    function updateBannerPreview(url: string) {
+    function updateBannerPreview(url: string): void {
         if (url.trim()) {
             bannerPreviewThumb.src = url.trim();
             bannerPreviewThumb.classList.remove("hidden");
@@ -772,129 +1391,10 @@ const sortedItems = [...items].sort(
             inputImage.value = uploaded.url;
             updateBannerPreview(uploaded.url);
         }
+        bannerFileInput.value = "";
     });
 
-    const mdDropContainer = document.getElementById(
-        "md-drop-container",
-    ) as HTMLElement;
-    const mdFileInput = document.getElementById(
-        "md-file-input",
-    ) as HTMLInputElement;
-    const btnUploadMdFile = document.getElementById(
-        "btn-upload-md-file",
-    ) as HTMLButtonElement;
-
-    function insertAtCursor(before: string, after = "", placeholder = "") {
-        const start = inputContent.selectionStart;
-        const end = inputContent.selectionEnd;
-        const selected =
-            inputContent.value.substring(start, end) || placeholder;
-        const replacement = `${before}${selected}${after}`;
-
-        inputContent.setRangeText(replacement, start, end, "select");
-        inputContent.focus();
-    }
-
-    async function handleMarkdownFiles(files: FileList | null) {
-        if (!files || files.length === 0) return;
-        for (const file of Array.from(files)) {
-            const uploaded = await uploadFile(file);
-            if (!uploaded) continue;
-
-            if (uploaded.isImage) {
-                insertAtCursor(`\n\n![${uploaded.name}](${uploaded.url})\n\n`);
-            } else {
-                insertAtCursor(
-                    `\n\n[📎 Descargar ${uploaded.name}](${uploaded.url})\n\n`,
-                );
-            }
-        }
-        if (!previewPane.classList.contains("hidden")) {
-            previewPane.innerHTML = markdownToHtml(inputContent.value);
-        }
-    }
-
-    btnUploadMdFile.addEventListener("click", () => mdFileInput.click());
-    mdFileInput.addEventListener("change", () =>
-        handleMarkdownFiles(mdFileInput.files),
-    );
-
-    mdDropContainer.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        mdDropContainer.classList.add("drag-over");
-    });
-    mdDropContainer.addEventListener("dragleave", () => {
-        mdDropContainer.classList.remove("drag-over");
-    });
-    mdDropContainer.addEventListener("drop", async (e) => {
-        e.preventDefault();
-        mdDropContainer.classList.remove("drag-over");
-        await handleMarkdownFiles(e.dataTransfer?.files ?? null);
-    });
-
-    document.querySelectorAll("[data-md]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const action = (btn as HTMLElement).dataset.md;
-            switch (action) {
-                case "bold":
-                    insertAtCursor("**", "**", "texto en negrita");
-                    break;
-                case "italic":
-                    insertAtCursor("*", "*", "texto en cursiva");
-                    break;
-                case "h2":
-                    insertAtCursor("\n## ", "\n", "Subtítulo");
-                    break;
-                case "h3":
-                    insertAtCursor("\n### ", "\n", "Apartado");
-                    break;
-                case "list":
-                    insertAtCursor("\n- ", "", "Elemento de lista");
-                    break;
-                case "quote":
-                    insertAtCursor("\n> ", "\n", "Texto citado");
-                    break;
-                case "link": {
-                    const url = prompt(
-                        "Introduce la URL del enlace:",
-                        "https://",
-                    );
-                    if (url)
-                        insertAtCursor("[", `](${url})`, "texto del enlace");
-                    break;
-                }
-            }
-        });
-    });
-
-    const modeBtns = document.querySelectorAll(".md-mode-btn");
-    function setEditorMode(mode: "write" | "preview") {
-        modeBtns.forEach((b) =>
-            b.classList.toggle(
-                "active",
-                (b as HTMLElement).dataset.mode === mode,
-            ),
-        );
-        if (mode === "preview") {
-            previewPane.innerHTML =
-                markdownToHtml(inputContent.value) ||
-                "<p><em>Nada que previsualizar...</em></p>";
-            inputContent.classList.add("hidden");
-            previewPane.classList.remove("hidden");
-        } else {
-            previewPane.classList.add("hidden");
-            inputContent.classList.remove("hidden");
-        }
-    }
-
-    modeBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const mode = (btn as HTMLElement).dataset.mode as
-                "write" | "preview";
-            setEditorMode(mode);
-        });
-    });
-
+    // --- UTILIDADES DE FECHA Y EDITOR ---
     function toLocalDatetimeInput(isoDate: string): string {
         const d = new Date(isoDate);
         d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -907,9 +1407,8 @@ const sortedItems = [...items].sort(
         return d.toISOString().slice(0, 10);
     }
 
-    function openEditor(item?: ManagedItem) {
+    function openEditor(item?: ManagedItem): void {
         form.reset();
-        setEditorMode("write");
         setSelectedTags([]);
 
         if (item) {
@@ -921,9 +1420,14 @@ const sortedItems = [...items].sort(
             inputColor.value = item.color || "#0056b3";
             inputImage.value = item.image || "";
             updateBannerPreview(item.image || "");
-            inputContent.value = htmlToMarkdown(item.content || "");
             inputLocation.value = item.location || "";
             setSelectedTags(item.tags ?? []);
+
+            editor.commands.setContent(
+                plainTextToTiptapDoc(
+                    storedContentToMarkdown(item.content || ""),
+                ),
+            );
 
             if (item.type === "event" && !item.endDate) {
                 selectDateMode.value = "single";
@@ -947,6 +1451,8 @@ const sortedItems = [...items].sort(
             inputColor.value = "#0056b3";
             updateBannerPreview("");
 
+            editor.commands.setContent(plainTextToTiptapDoc(""));
+
             const nowIso = new Date().toISOString();
             inputDate.value = toLocalDatetimeInput(nowIso);
             inputSingleDate.value = toLocalDateInput(nowIso);
@@ -956,15 +1462,165 @@ const sortedItems = [...items].sort(
             inputEndDate.value = toLocalDatetimeInput(twoHoursLater);
         }
 
+        updateHistoryButtons();
         updateTypeFields();
         panelEditor.classList.remove("hidden");
         panelEditor.scrollIntoView({ behavior: "smooth" });
     }
 
-    function closeEditor() {
+    function closeEditor(): void {
         panelEditor.classList.add("hidden");
     }
 
+    // --- MODAL DE VISTA PREVIA ---
+    const previewModal = document.getElementById(
+        "preview-modal",
+    ) as HTMLElement;
+    const previewModalLabel = document.getElementById(
+        "preview-modal-label",
+    ) as HTMLElement;
+    const previewBannerWrap = document.getElementById(
+        "preview-banner-wrap",
+    ) as HTMLElement;
+    const previewBannerImg = document.getElementById(
+        "preview-banner-img",
+    ) as HTMLImageElement;
+    const previewDate = document.getElementById("preview-date") as HTMLElement;
+    const previewLocation = document.getElementById(
+        "preview-location",
+    ) as HTMLElement;
+    const previewTitle = document.getElementById(
+        "preview-title",
+    ) as HTMLElement;
+    const previewTags = document.getElementById("preview-tags") as HTMLElement;
+    const previewBody = document.getElementById("preview-body") as HTMLElement;
+
+    function buildPreviewDateText(): string {
+        const isEvent = selectType.value === "event";
+        const isSingleDay = isEvent && selectDateMode.value === "single";
+        const rawStart = isSingleDay
+            ? inputSingleDate.value
+                ? `${inputSingleDate.value}T00:00:00`
+                : ""
+            : inputDate.value;
+
+        if (!rawStart) return "";
+        const start = new Date(rawStart);
+        if (Number.isNaN(start.getTime())) return "";
+
+        if (isEvent && !isSingleDay && inputEndDate.value) {
+            const end = new Date(inputEndDate.value);
+            if (!Number.isNaN(end.getTime())) {
+                const startStr = start.toLocaleDateString("es-ES", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                });
+                const endStr = end.toLocaleDateString("es-ES", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                });
+                return `${startStr} — ${endStr}`;
+            }
+        }
+
+        return start.toLocaleDateString("es-ES", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    }
+
+    function openPreviewModal(): void {
+        const isEvent = selectType.value === "event";
+        const titleText = inputTitle.value.trim() || "Sin título";
+
+        previewModalLabel.textContent = isEvent
+            ? "Vista previa · Evento"
+            : "Vista previa · Noticia";
+
+        const bannerUrl = inputImage.value.trim();
+        if (bannerUrl) {
+            previewBannerImg.src = bannerUrl;
+            previewBannerImg.alt = titleText;
+            previewBannerWrap.classList.remove("hidden");
+        } else {
+            previewBannerImg.removeAttribute("src");
+            previewBannerWrap.classList.add("hidden");
+        }
+
+        const dateText = buildPreviewDateText();
+        previewDate.textContent = dateText;
+        previewDate.classList.toggle("hidden", !dateText);
+
+        const locationText = isEvent ? inputLocation.value.trim() : "";
+        previewLocation.textContent = locationText ? `📍 ${locationText}` : "";
+        previewLocation.classList.toggle("hidden", !locationText);
+
+        const extUrl = isEvent ? inputExternalUrl.value.trim() : "";
+        const isSafeUrl = /^https?:\/\//i.test(extUrl);
+        if (isSafeUrl) {
+            previewTitle.innerHTML = `<a href="${escapeHtml(extUrl)}" target="_blank" rel="noopener noreferrer" class="preview-title-link">${escapeHtml(titleText)} ↗</a>`;
+        } else {
+            previewTitle.textContent = titleText;
+        }
+
+        const tags = getSelectedTags();
+        if (tags.length > 0) {
+            previewTags.innerHTML = tags
+                .map(
+                    (tag) =>
+                        `<span class="preview-tag">#${escapeHtml(tag)}</span>`,
+                )
+                .join("");
+            previewTags.classList.remove("hidden");
+        } else {
+            previewTags.innerHTML = "";
+            previewTags.classList.add("hidden");
+        }
+
+        const rawMarkdown = getPlainMarkdown();
+        previewBody.innerHTML = !rawMarkdown.trim()
+            ? "<p><em>Sin contenido todavía...</em></p>"
+            : convertMarkdownToRenderedHtml(rawMarkdown);
+
+        previewModal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closePreviewModal(): void {
+        previewModal.classList.add("hidden");
+        document.body.style.overflow = "";
+    }
+
+    document
+        .getElementById("btn-preview")
+        ?.addEventListener("click", openPreviewModal);
+    document
+        .getElementById("btn-cerrar-preview")
+        ?.addEventListener("click", closePreviewModal);
+    document
+        .getElementById("btn-cerrar-preview-footer")
+        ?.addEventListener("click", closePreviewModal);
+
+    previewModal.addEventListener("click", (e) => {
+        if (e.target === previewModal) {
+            closePreviewModal();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !previewModal.classList.contains("hidden")) {
+            closePreviewModal();
+        }
+    });
+
+    // --- ACCIONES DEL PANEL ---
     document
         .getElementById("btn-nueva")
         ?.addEventListener("click", () => openEditor());
@@ -977,6 +1633,14 @@ const sortedItems = [...items].sort(
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
+
+        const rawMarkdown = getPlainMarkdown();
+        if (!rawMarkdown.trim()) {
+            alert("El contenido de la publicación no puede estar vacío.");
+            editor.commands.focus();
+            return;
+        }
+
         const isEditing = Boolean(inputId.value);
         const isEvent = selectType.value === "event";
         const isSingleDay = isEvent && selectDateMode.value === "single";
@@ -991,7 +1655,7 @@ const sortedItems = [...items].sort(
             title: inputTitle.value,
             externalUrl: isEvent ? inputExternalUrl.value : undefined,
             image: inputImage.value,
-            content: inputContent.value,
+            content: convertMarkdownToRenderedHtml(rawMarkdown),
             publishedAt: startDateValue,
             endDate: isEvent && !isSingleDay ? inputEndDate.value : undefined,
             color: isEvent ? inputColor.value : undefined,
@@ -1057,7 +1721,7 @@ const sortedItems = [...items].sort(
         document.querySelectorAll(".admin-row"),
     ) as HTMLElement[];
 
-    function applyAdminFilters() {
+    function applyAdminFilters(): void {
         const query = searchInput.value.toLowerCase().trim();
         rows.forEach((row) => {
             const matchTab =
@@ -1134,6 +1798,22 @@ const sortedItems = [...items].sort(
         font-weight: bold;
     }
 
+    .btn-preview {
+        background: white;
+        color: var(--ulpgc-blue);
+        border: 1px solid var(--ulpgc-blue);
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 15px;
+        transition: background 0.15s;
+    }
+
+    .btn-preview:hover {
+        background: #eef6ff;
+    }
+
     .editor-card {
         background: #f8f9fa;
         border: 1px solid #d0d7de;
@@ -1172,7 +1852,7 @@ const sortedItems = [...items].sort(
 
     .editor-split {
         display: grid;
-        grid-template-columns: 1fr 1.2fr;
+        grid-template-columns: 1fr 1.25fr;
         gap: 28px;
         align-items: start;
     }
@@ -1203,7 +1883,7 @@ const sortedItems = [...items].sort(
     }
 
     .form-group label,
-    .md-right-header label {
+    .rt-right-header label {
         font-weight: bold;
         font-size: 14px;
         color: var(--ulpgc-blue);
@@ -1343,7 +2023,7 @@ const sortedItems = [...items].sort(
 
     .dropzone:hover,
     .dropzone.drag-over,
-    .md-editor-wrapper.drag-over {
+    .tiptap-wrapper.drag-over {
         border-color: var(--ulpgc-blue);
         background: #eef6ff;
     }
@@ -1367,7 +2047,8 @@ const sortedItems = [...items].sort(
         object-fit: cover;
     }
 
-    .md-right-header {
+    /* --- TIPTAP EN MODO TEXTO PLANO --- */
+    .rt-right-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -1380,33 +2061,45 @@ const sortedItems = [...items].sort(
         color: #666;
     }
 
-    .md-editor-wrapper {
+    .tiptap-wrapper {
         border: 1px solid #ccc;
         border-radius: 6px;
         overflow: hidden;
         background: white;
-        transition: border-color 0.2s;
+        transition:
+            border-color 0.2s,
+            box-shadow 0.2s;
     }
 
-    .md-toolbar {
+    .tiptap-wrapper:focus-within {
+        border-color: var(--ulpgc-blue);
+        box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.12);
+    }
+
+    .tiptap-toolbar {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
         flex-wrap: wrap;
-        gap: 8px;
+        align-items: center;
+        gap: 6px;
         background: #eef1f4;
-        padding: 8px 12px;
+        padding: 8px 10px;
         border-bottom: 1px solid #d0d7de;
     }
 
-    .md-tools,
-    .md-modes {
+    .tiptap-group {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 4px;
     }
 
-    .md-tools button {
+    .toolbar-sep {
+        width: 1px;
+        height: 22px;
+        background: #cfd6de;
+        margin: 0 2px;
+    }
+
+    .tiptap-toolbar button {
         background: white;
         border: 1px solid #ccc;
         border-radius: 4px;
@@ -1414,65 +2107,59 @@ const sortedItems = [...items].sort(
         font-size: 13px;
         cursor: pointer;
         color: #222;
+        line-height: 1.2;
+        transition:
+            background 0.15s,
+            border-color 0.15s,
+            color 0.15s;
     }
 
-    .md-tools button:hover {
-        background: #f1f3f5;
+    .tiptap-toolbar button:hover:not(:disabled) {
+        background: #e9ecef;
     }
 
-    .md-tools .btn-insert-img {
+    .tiptap-toolbar button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .tiptap-toolbar .btn-insert-img {
         background: var(--ulpgc-orange-dark);
         color: white;
         border-color: var(--ulpgc-orange-dark);
         font-weight: bold;
     }
 
-    .md-mode-btn {
-        background: transparent;
-        border: 1px solid transparent;
-        padding: 5px 12px;
-        border-radius: 4px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        color: #555;
+    .tiptap-toolbar .btn-insert-img:hover:not(:disabled) {
+        background: var(--ulpgc-orange-dark);
+        opacity: 0.9;
     }
 
-    .md-mode-btn.active {
-        background: white;
-        border-color: #ccc;
-        color: var(--ulpgc-blue);
-    }
-
-    .md-editor-wrapper textarea {
-        width: 100%;
-        min-height: 450px;
-        border: none;
-        padding: 14px;
+    .tiptap-editor :global(.ProseMirror) {
+        min-height: 460px;
+        max-height: 680px;
+        overflow-y: auto;
+        padding: 16px 18px;
+        outline: none;
         font-family:
             ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 14px;
+        font-size: 0.95rem;
         line-height: 1.6;
-        resize: vertical;
-        box-sizing: border-box;
-        outline: none;
-    }
-
-    .md-preview {
-        padding: 18px;
-        min-height: 450px;
-        max-height: 620px;
-        overflow-y: auto;
-        line-height: 1.7;
         color: #222;
+        white-space: pre-wrap;
     }
 
-    .md-preview :global(img) {
-        max-width: 100%;
-        max-height: 360px;
-        border-radius: 8px;
-        display: block;
-        margin: 12px auto;
+    .tiptap-editor :global(.ProseMirror p) {
+        margin: 0;
+        min-height: 1.6em;
+    }
+
+    .tiptap-editor :global(.ProseMirror p.is-editor-empty:first-child::before) {
+        color: #adb5bd;
+        content: attr(data-placeholder);
+        float: left;
+        height: 0;
+        pointer-events: none;
     }
 
     .editor-actions {
@@ -1484,6 +2171,7 @@ const sortedItems = [...items].sort(
         border-top: 1px solid #ddd;
     }
 
+    /* --- LISTADO INFERIOR --- */
     .toolbar {
         display: flex;
         justify-content: space-between;
@@ -1617,9 +2305,249 @@ const sortedItems = [...items].sort(
         border-color: #ffc9c9;
     }
 
+    /* --- MODAL DE VISTA PREVIA --- */
+    .preview-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(15, 23, 42, 0.65);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+    }
+
+    .preview-dialog {
+        background: white;
+        width: 100%;
+        max-width: 1050px;
+        max-height: 92vh;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .preview-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 22px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: bold;
+        color: var(--ulpgc-blue);
+    }
+
+    .preview-scroll {
+        overflow-y: auto;
+        padding: 30px 28px;
+        flex: 1;
+    }
+
+    .preview-article {
+        max-width: 960px;
+        margin: 0 auto;
+    }
+
+    .preview-banner {
+        width: 100%;
+        height: 360px;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 26px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .preview-banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .preview-header {
+        border-bottom: 1px solid #e0e0e0;
+        padding-bottom: 18px;
+        margin-bottom: 26px;
+    }
+
+    .preview-meta-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 12px;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .preview-location {
+        font-weight: 600;
+        color: #444;
+    }
+
+    .preview-header h1 {
+        color: var(--ulpgc-orange-dark);
+        font-size: 2rem;
+        line-height: 1.2;
+        margin: 0 0 14px 0;
+    }
+
+    .preview-header :global(.preview-title-link) {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .preview-header :global(.preview-title-link:hover) {
+        text-decoration: underline;
+    }
+
+    .preview-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .preview-tags :global(.preview-tag) {
+        background: #f1f3f5;
+        color: #495057;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .preview-texto {
+        max-width: 850px;
+        margin: 0 auto;
+        font-size: 1.08rem;
+        line-height: 1.8;
+        color: #222;
+    }
+
+    .preview-texto :global(p) {
+        margin: 0 0 1.25em 0;
+        text-wrap: pretty;
+    }
+
+    .preview-texto :global(h2),
+    .preview-texto :global(h3),
+    .preview-texto :global(h4) {
+        color: var(--ulpgc-blue);
+        margin: 1.6em 0 0.6em 0;
+        line-height: 1.3;
+    }
+
+    .preview-texto :global(ul),
+    .preview-texto :global(ol) {
+        margin: 0 0 1.25em 1.5em;
+        padding: 0;
+    }
+
+    .preview-texto :global(ul) {
+        list-style: disc;
+    }
+
+    .preview-texto :global(ol) {
+        list-style: decimal;
+    }
+
+    .preview-texto :global(li) {
+        margin-bottom: 0.45em;
+    }
+
+    .preview-texto :global(strong) {
+        font-weight: 700;
+    }
+
+    .preview-texto :global(em) {
+        font-style: italic;
+    }
+
+    .preview-texto :global(del) {
+        text-decoration: line-through;
+    }
+
+    .preview-texto :global(code) {
+        background: #f1f3f5;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.92em;
+    }
+
+    .preview-texto :global(pre) {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        margin: 1.2em 0;
+    }
+
+    .preview-texto :global(pre code) {
+        background: none;
+        padding: 0;
+    }
+
+    .preview-texto :global(a) {
+        color: var(--ulpgc-blue);
+        text-decoration: underline;
+    }
+
+    .preview-texto :global(blockquote) {
+        border-left: 4px solid var(--ulpgc-orange-dark);
+        margin: 1.5em 0;
+        padding: 12px 20px;
+        background: #f8f9fa;
+        color: #444;
+        border-radius: 0 6px 6px 0;
+    }
+
+    .preview-texto :global(hr) {
+        border: none;
+        border-top: 2px solid #dee2e6;
+        margin: 2em 0;
+    }
+
+    .preview-texto :global(img) {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        display: block;
+        margin: 1.5em auto;
+    }
+
+    .preview-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 14px 22px;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+
     @media (max-width: 1024px) {
         .editor-split {
             grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .preview-modal {
+            padding: 10px;
+        }
+
+        .preview-scroll {
+            padding: 20px 16px;
+        }
+
+        .preview-banner {
+            height: 220px;
+        }
+
+        .preview-header h1 {
+            font-size: 1.6rem;
         }
     }
 
